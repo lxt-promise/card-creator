@@ -20,12 +20,17 @@ const script=page.split('<script>')[1].split('</script>')[0]
 new Function(script)
 const ctx=vm.createContext({TextEncoder,TextDecoder,atob,btoa,window:{addEventListener(){}}})
 vm.runInContext(script.slice(0,script.indexOf('const $=id=>')),ctx)
+assert.ok(!script.includes('function packCard')&&!script.includes('localShare'))
+function legacyCard(d){
+ const bytes=Buffer.from(JSON.stringify({...d,photo:'data:image/webp;base64'}))
+ return '#card1.'+bytes.toString('base64url')+'.'+Buffer.alloc(75,255).toString('base64url')+'.end'
+}
 for(const stored of db.values()){
  const d=JSON.parse(stored)
  d.photo='data:image/webp;base64,'+Buffer.alloc(75,255).toString('base64')
- const fragment=ctx.packCard(d)
+ const fragment=legacyCard(d)
  assert.deepEqual(JSON.parse(JSON.stringify(ctx.unpackCard(fragment))),d)
  assert.throws(()=>ctx.unpackCard(fragment.slice(0,-3)))
- assert.throws(()=>ctx.unpackCard(ctx.packCard({...d,photo:'invalid'})))
+ assert.throws(()=>ctx.unpackCard(legacyCard({...d,t:99})))
 }
-console.log('12 static links passed')
+console.log('12 legacy links passed')

@@ -1,20 +1,7 @@
 // Injected only into the static Pages build. Image bytes are already Base64.
 const hashPrefix='#card1.',maxFragment=480000
-const toUrl=s=>s.replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'')
+
 const fromUrl=s=>s.replaceAll('-','+').replaceAll('_','/')
-function packCard(card){
- const images=[]
- const meta=JSON.stringify(card,(_,v)=>{
-  if(typeof v==='string'&&/^data:image\/(png|webp|jpeg);base64,/.test(v)&&v.length>64){
-   const [header,body]=v.split(',')
-   images.push(toUrl(body))
-   return header
-  }
-  return v
- })
- const bytes=new TextEncoder().encode(meta)
- return hashPrefix+[toUrl(btoa(String.fromCharCode(...bytes))),...images].join('.')+'.end'
-}
 function unpackCard(hash){
  if(hash.length>maxFragment||!hash.endsWith('.end'))throw Error()
  const [meta,...images]=hash.slice(hashPrefix.length,-4).split('.')
@@ -48,28 +35,3 @@ function readSharedCard(){
  }
 }
 window.addEventListener('hashchange',()=>location.reload())
-async function shareImage(src,side,alpha){
- if(!src||src.length<3000)return src
- const img=new Image()
- await new Promise((ok,fail)=>{img.onload=ok;img.onerror=()=>fail(Error('照片读取失败'));img.src=src})
- const scale=Math.min(1,side/Math.max(img.width,img.height))
- const canvas=document.createElement('canvas')
- canvas.width=Math.max(1,Math.round(img.width*scale))
- canvas.height=Math.max(1,Math.round(img.height*scale))
- canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height)
- let out=canvas.toDataURL('image/webp',.65)
- if(!alpha&&!out.startsWith('data:image/webp'))out=canvas.toDataURL('image/jpeg',.67)
- return out.length<src.length?out:src
-}
-async function localShare(data){
- const base=location.origin+location.pathname
- for(const side of [480,320,200]){
-  const card={...data,photo:await shareImage(data.photo,side,data.cut)}
-  if(data.photos)card.photos=await Promise.all(data.photos.map(src=>shareImage(src,Math.round(side*.7),false)))
-  const fragment=packCard(card)
-  if(fragment.length<60000||side===200){
-   if(fragment.length>maxFragment)throw Error('照片过大，请下载 HTML 文件分享')
-   return base+fragment
-  }
- }
-}
