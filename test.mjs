@@ -1,0 +1,14 @@
+import worker from './dist/server/index.js'
+import assert from 'node:assert/strict'
+const db=new Map(),env={BUCKET:{async put(k,v){if(db.has(k))return null;db.set(k,v);return true},async get(k){return db.has(k)?new Response(db.get(k)):null}}}
+const api=(p,body)=>worker.fetch(new Request('https://example.org'+p,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{}),env)
+for(let t=0;t<12;t++){
+ let d={t,photo:'',cut:false,msg:'</script>雪$&',who:'你',fromName:'我'}
+ if(t===4)d.age=28
+ if(t===11)Object.assign(d,{age:28,date:"2026.12.19"});if(t===2)Object.assign(d,{photos:["","",""],backs:["a","b","c"]});if(t===8)d.ink=[[1,2,0],[300,450,1]];const res=await api('/api/cards',d);assert.equal(res.status,201)
+ const {code}=await res.json();assert.equal(code.length,10)
+ const s=await (await api('/'+code)).text();assert.deepEqual(JSON.parse(s.match(/application\/json">([^<]+)/)[1]),d)
+ new Function(s.split('<script>')[1].split('</script>')[0])
+}
+assert.equal(db.size,12);assert.equal((await api('/api/cards',{t:12})).status,400);assert.equal((await api('/xxxxxxxxxx')).status,404)
+console.log('12 cards passed')
