@@ -135,6 +135,10 @@ main{grid-template-columns:54% 40%;gap:6%}.themes{display:grid;grid-template-col
 .cub .lid{position:absolute;left:42.1%;top:48%;width:7.6%;height:11%;background:radial-gradient(ellipse,#ffda95 46%,#ffda9500 72%);opacity:var(--blink,0)}
 .cub .lid:last-child{left:63.1%;top:47.5%}
 .cub .lid:after{content:"";position:absolute;inset:35% 17% 32%;border-bottom:.55cqw solid #603216;border-radius:50%}
+.t11 .blowRow{left:5%;width:71%;bottom:2.2%;white-space:nowrap}
+.t11 .blowRow button{min-height:8.5cqw;touch-action:manipulation}
+.micLevel{position:absolute;left:25%;right:8%;bottom:.15cqw;border-radius:1cqw;background:#e3c5a5;overflow:hidden;height:.75cqw;opacity:var(--listening,0)}
+.micLevel:after{content:"";display:block;background:#378561;height:100%;transform-origin:left;transform:scaleX(var(--level,0))}
 </style>
 <body><header><b><svg width="39" height="39" viewBox="0 0 40 40"><rect x="2" y="2" width="36" height="36" rx="4" fill="#ac3529" stroke="#faf8f2" stroke-width="3" stroke-dasharray="3 3"/><path fill="#fff7dd" d="M20 6L12 17H16L9 25H13L7 30H33L27 25H31L24 17H28Z"/><path stroke="#fff7dd" stroke-width="3" d="M20 29v5"/></svg>冬日邮局<small>WINTER POST</small></b><button id="preview"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 10Q10 -3 19 10Q10 23 1 10Z"/><circle cx="10" cy="10" r="3"/></svg>预览贺卡</button></header>
 <main><section class="stage"><div class="card" id="card" tabindex="0" role="button" aria-label="开合贺卡"></div><div class="scrub" id="scrub" hidden>合上<input id="progress" aria-label="展开进度" type="range" min="0" max="1000" value="0">展开</div><div class="hint"><button style="margin:0;padding:0;border:0" id="tip"></button><button id="again">↻ 重播</button></div><div class="soundbar"><button id="music" type="button" aria-pressed="false">▷ 播放音乐</button><button id="effects" type="button" aria-pressed="true">音效 开</button></div><button id="back">← 返回编辑</button></section>
@@ -150,7 +154,7 @@ main{grid-template-columns:54% 40%;gap:6%}.themes{display:grid;grid-template-col
 <style>#privacy,#feedback,#visit{display:block;margin-top:8px;font-size:12px;line-height:1.55;color:#506359}#feedback{color:#992818}#linkBox{margin-top:10px}#link{min-width:0;flex:1;margin:0}#copy{background:#254b40;color:white;padding:11px;border-radius:9px;margin-left:6px}#save{margin-top:6px;background:none;color:#285546;padding:6px;font-size:13px}.sent #linkBox{display:none}</style><button class="primary" id="save">↓　下载动态贺卡</button>
 </aside></main><footer>✦　 WINTER POST　 ·　 WITH LOVE　 ✦</footer>
 <script id="data" type="application/json">null</script><script>
-const $=id=>document.getElementById(id),c=$('card'),names=['雪夜来信','星光圣诞树','姜饼相册','小熊礼盒','立体生日','星愿连线','繁花星窗','星夜相簿','跨年画星','手绘圣诞树','雪中礼物','生日吹蜡烛'],sent=JSON.parse($('data').textContent)
+const $=id=>document.getElementById(id),c=$('card'),names=['雪夜来信','星光圣诞树','姜饼相册','小熊礼盒','立体生日','星愿连线','繁花星窗','星夜相簿','跨年画星','手绘圣诞树','雪中礼物','生日吹蜡烛'],sent=typeof readSharedCard==='function'?readSharedCard():JSON.parse($('data').textContent)
 let t=sent?.t??3,photo=sent?.photo||'',seed
 const rand=()=> (seed=seed*16807%2147483647)/2147483647,repeat=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('')
 function art(k,mini=false){
@@ -905,7 +909,7 @@ function birthday(finish,later,live){
  c.querySelector('.mini').remove();c.querySelector('.sub').remove()
  const to='<span class="toName"></span>',from='<span class="fromName"></span>'
  const tiers=repeat(3,j=>'<div class="tier">'+repeat(4-j,k=>'<i style="left:'+(8+80*k/(3-j))+'%"></i>')+'</div>')
- c.insertAdjacentHTML('beforeend',`<div class="bsheet">${heading}${to}<div class="birthdayNote"><div class="insideText"></div><div class="signature">${from}<span class="day"></span></div></div><div class="cake tierCake">${tiers}</div><div class="blowRow"><button type="button" id="blow">≋ 吹气</button><span id="remaining" aria-live="polite"></span></div></div>
+ c.insertAdjacentHTML('beforeend',`<div class="bsheet">${heading}${to}<div class="birthdayNote"><div class="insideText"></div><div class="signature">${from}<span class="day"></span></div></div><div class="cake tierCake">${tiers}</div><div class="blowRow"><button type="button" id="blow">≋ 吹气</button><span id="remaining" aria-live="polite"></span><i class="micLevel" aria-hidden="true"></i></div></div>
  <div class="veil"></div><div class="lights">${repeat(18,i=>'<i style="left:'+(3+i*5.5)+'%;top:'+(10+Math.sin(i/17*Math.PI)*7)+'%"></i>')}</div>
  <button class="bcover" aria-label="轻点爱心，翻开生日卡"><i class="tape"></i><i class="tape rose"></i><i class="tape sage"></i><span class="stamp"><b>❄</b>${sent&&sent.age==null?'★':years()}</span>${to}${heading}
  <span class="love"><svg viewBox="0 0 200 200"><defs><pattern id="polka" x="0" y="0" width="22" height="22" patternUnits="userSpaceOnUse"><rect width="22" height="22" fill="#b83746"/><circle cx="5" cy="5" r="3.3" fill="#fff6df"/><circle cx="16" cy="16" r="3.3" fill="#fff6df"/></pattern></defs><path d="M100 191 C74 169 4 122 5 67 C5 7 74 -13 100 37 C126 -13 195 7 195 67 C196 122 126 169 100 191Z" fill="url(#polka)" stroke="#962437" stroke-width="5"/></svg></span>${from}<span class="bhint">轻点爱心，翻开生日卡</span></button><button class="revealAll">✧ 一键揭晓</button>`)
@@ -924,17 +928,22 @@ function birthday(finish,later,live){
   tip.textContent='点击蜡烛或开启麦克风';action=begin
  }
  action=enter;cover.onclick=enter;tip.textContent='翻开生日卡'
- $('blow').onclick=()=>action()
  c.querySelector('.revealAll').onclick=()=>{
   if(auto||count>=n)return;let delay=opened?0:750;enter();auto=true;off();$('blow').disabled=true;action=()=>{}
   list.filter(b=>!b.disabled).forEach((b,i)=>later(()=>out(b),delay+i*175))
  }
- function off(){soundtrack.mic(false);cancelAnimationFrame(raf);stream?.getTracks().forEach(track=>track.stop());stream=null}
+ let input,analyser,silent,attempt=0
+ function off(){
+  attempt++;asking=false;cancelAnimationFrame(raf)
+  input?.disconnect();analyser?.disconnect();silent?.disconnect();input=analyser=silent=null
+  stream?.getTracks().forEach(track=>{track.onended=null;track.stop()});stream=null
+  sheet.style.removeProperty('--level');sheet.style.removeProperty('--listening');soundtrack.mic(false)
+ }
  function close(){stopped=true;off();document.removeEventListener('visibilitychange',pause)}
- function pause(){if(document.hidden&&count<n)fallback()}
+ function pause(){if(document.hidden&&count<n&&!asking)fallback()}
  document.addEventListener('visibilitychange',pause);stopScene=close
  function sound(){
-  try{ctx??=soundtrack.context();ctx.resume().catch(()=>{});return ctx}catch{}
+  try{soundtrack.start();ctx=soundtrack.context();ctx.resume().catch(()=>{});return ctx}catch{}
  }
  function out(b){
   if(!live()||!opened||!b||b.disabled)return
@@ -943,35 +952,70 @@ function birthday(finish,later,live){
   soundtrack.cue('blow',count-1)
   if(count===n){
    $('blow').disabled=true;off();sub.textContent='';later(()=>{finish();c.insertAdjacentHTML('beforeend','<div class="pieces">'+repeat(66,i=>'<i style="background:'+['#fcbb49','#f6f4aa','#e47a87','#68b4ad'][i%4]+';left:'+Math.random()*100+'%;animation-delay:'+Math.random()*1.6+'s"></i>')+'</div>')},500)
-  }else sub.textContent='还有 '+(n-count)+' 根蜡烛'
+  }else sub.textContent=(stream?'继续吹 · ':'轻点或吹气 · ')+'还剩 '+(n-count)+' 支'
  }
  const next=()=>out(list.find(b=>!b.disabled))
- function fallback(){off();if(!opened)return;$('blow').textContent='点灭';tip.textContent='点击蜡烛逐根熄灭';action=next}
+ function fallback(reason=''){
+  off();if(!opened||!live()||count>=n||auto)return
+  $('blow').textContent='点灭';sub.textContent='还剩 '+(n-count)+' 支 · 可点灭'
+  tip.textContent=reason||'点此重新开启麦克风';action=begin
+ }
+ $('blow').onclick=()=>{if(!opened)return;if(stream||asking)fallback();else if($('blow').textContent==='点灭')next();else begin()}
  async function begin(){
-  if(!navigator.mediaDevices?.getUserMedia){fallback();next();return}
-  if(stream||asking||count>=n)return
-  asking=true;soundtrack.mic(true);let a=sound();tip.textContent='请允许使用麦克风 · 仅本机检测'
+  if(stream||asking||count>=n||auto)return
+  const devices=navigator.mediaDevices
+  if(!devices?.getUserMedia){fallback('请用系统浏览器打开，或点灭蜡烛');return}
+  const id=++attempt
+  asking=true;let a=sound();soundtrack.mic(true)
+  tip.textContent='请允许麦克风权限 · 仅本机检测';$('blow').textContent='取消'
   try{
    if(!a)throw Error()
-   const mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:false,autoGainControl:false}})
-   if(auto||stopped||!live()||count===n||document.hidden){mic.getTracks().forEach(t=>t.stop());return}
-   stream=mic;const analyser=a.createAnalyser();analyser.fftSize=1024;analyser.smoothingTimeConstant=.3
-   a.createMediaStreamSource(mic).connect(analyser)
-   let samples=new Uint8Array(1024),spec=new Uint8Array(512),last=performance.now(),start=last,blowing=0,baseline=.008
-   $('blow').textContent='关闭';tip.textContent='麦克风已开启 · 点此关闭';action=fallback
+   let mic
+   try{
+    mic=await devices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})
+   }catch(e){
+    if(id!==attempt||!['OverconstrainedError','TypeError','NotReadableError'].includes(e.name))throw e
+    mic=await devices.getUserMedia({audio:true})
+   }
+   if(id!==attempt||auto||stopped||!live()||count===n){mic.getTracks().forEach(t=>t.stop());return}
+   stream=mic
+   if(document.hidden){fallback();return}
+   a.resume().catch(()=>{})
+   analyser=a.createAnalyser();analyser.fftSize=1024;analyser.smoothingTimeConstant=.2
+   input=a.createMediaStreamSource(mic);silent=a.createGain();silent.gain.value=0
+   input.connect(analyser);analyser.connect(silent);silent.connect(a.destination)
+   mic.getAudioTracks()[0].onended=()=>{if(id===attempt)fallback('麦克风已断开 · 点此重试')}
+   const samples=new Float32Array(analyser.fftSize),spec=new Uint8Array(analyser.frequencyBinCount)
+   let last=performance.now(),start=last,blowing=0,baseline=.004,quiet=0
+   $('blow').textContent='关闭';tip.textContent='对着手机麦克风持续吹气';action=()=>fallback()
+   sub.textContent='请吹气 · 还剩 '+(n-count)+' 支';sheet.style.setProperty('--listening','1')
    function listen(now){
-    if(!stream||!live()||count>=n)return
-    analyser.getByteTimeDomainData(samples);analyser.getByteFrequencyData(spec)
-    let rms=Math.sqrt(samples.reduce((s,x)=>s+((x-128)/128)**2,0)/1024)
-    let wide=0;for(let i=3;i<95;i++)if(spec[i]>62)wide++
-    let dt=Math.min(70,now-last);last=now
-    if(now-start<400)baseline=Math.min(.035,baseline*.88+rms*.12)
-    else blowing=rms>Math.max(.026,baseline*2.3)&&wide>17?blowing+dt:Math.max(0,blowing-dt*1.8)
-    if(blowing>310){next();blowing=0}
+    if(id!==attempt||!stream||!live()||count>=n)return
+    if(a.state!=='running'&&now-start>1000){fallback('录音暂停 · 点此重新开启');return}
+    analyser.getFloatTimeDomainData(samples);analyser.getByteFrequencyData(spec)
+    let energy=0
+    for(let x of samples)energy+=x*x
+    const rms=Math.sqrt(energy/samples.length),dt=Math.min(80,now-last);last=now
+    let wide=0
+    for(let i=1;i<Math.min(spec.length,Math.ceil(3800*analyser.fftSize/a.sampleRate));i++)if(spec[i]>39)wide++
+    const level=Math.max(.008,baseline*1.85)
+    sheet.style.setProperty('--level',Math.min(1,rms/(level*1.5)))
+    quiet=rms<.0001?quiet+dt:0
+    if(now-start<250)baseline=Math.min(.009,baseline*.88+rms*.12)
+    else{
+     const wind=rms>level&&(wide>=6||rms>level*2.5)
+     if(!wind)baseline=baseline*.97+Math.min(.04,rms)*.03
+     blowing=wind?blowing+dt:Math.max(0,blowing-dt*1.3)
+     if(blowing>=260){next();blowing=0;if(!stream)return}
+    }
+    if(quiet>3500){tip.textContent='未检测到声音 · 点此重试';action=()=>{fallback();begin()}}
+    else if(quiet===0&&tip.textContent.startsWith('未检测')){tip.textContent='对着手机麦克风持续吹气';action=()=>fallback()}
     if(now-start>45000){fallback();return}
     raf=requestAnimationFrame(listen)
-   }raf=requestAnimationFrame(listen)
-  }catch{if(live()&&count<n)fallback()}finally{asking=false}
+   }
+   raf=requestAnimationFrame(listen)
+  }catch(e){if(id===attempt&&live()&&count<n)fallback(e.name==='NotAllowedError'?'请允许麦克风 · 点此重试':'无法录音 · 点此重试')}
+  finally{if(id===attempt)asking=false}
  }
 }
 window.addEventListener('pagehide',()=>stopScene())
@@ -1059,20 +1103,27 @@ function payload(){return {t,...(isBirthday(t)?{age:years()}:{}),...(t===11?{dat
 $('link').onclick=()=>$('link').select()
 $('copy').onclick=async()=>{
  $('link').select()
- try{await navigator.clipboard.writeText($('link').value);$('feedback').textContent='链接已复制'}catch{$('feedback').textContent='请长按链接或按 Ctrl+C 复制'}
+ try{await navigator.clipboard.writeText($('link').value);$('feedback').textContent='链接已复制'+($('link').value.length>2000?'，请确认转发后链接完整。':'')}catch{$('feedback').textContent='请长按链接或按 Ctrl+C 复制'}
 }
 $('share').onclick=async()=>{
  if(!validAlbum())return;let current=version
- saving=true;cutUI();$('share').textContent='正在保存…';$('feedback').textContent=''
+ const local=typeof localShare==='function'
+ saving=true;cutUI();$('share').textContent=local?'正在生成长链接…':'正在保存…';$('feedback').textContent=''
  try{
+  let url
+  if(local)url=await localShare(payload())
+  else{
   const r=await fetch('/api/cards',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload())})
   const data=await r.json()
   if(!r.ok||!data.code)throw Error(data.error||'暂时无法保存')
+  url=location.origin+'/'+data.code
+  }
   if(current!==version){$('feedback').textContent='内容已变化，请重新生成链接';return}
-  $('link').value=$('visit').href=location.origin+'/'+data.code
+  $('link').value=$('visit').href=url
+  if(local)$('feedback').textContent='共 '+url.length+' 个字符。'+(url.length>2000?'聊天软件可能截断，请先试打开或下载 HTML 分享。':'复制完整链接即可发送。')
   $('linkBox').hidden=false
   $('share').textContent='再生成一个链接'
- }catch(e){$('feedback').textContent='保存失败，请重试。'+(e.message.includes('照片')?e.message:'')}
+ }catch(e){$('feedback').textContent=(local?'生成失败，请尝试下载贺卡。':'保存失败，请重试。')+(e.message.includes('照片')?e.message:'')}
  finally{saving=false;cutUI();if($('linkBox').hidden)$('share').textContent='生成分享链接'}
 }
 $('save').onclick=()=>{

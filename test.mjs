@@ -12,3 +12,20 @@ for(let t=0;t<12;t++){
 }
 assert.equal(db.size,12);assert.equal((await api('/api/cards',{t:12})).status,400);assert.equal((await api('/xxxxxxxxxx')).status,404)
 console.log('12 cards passed')
+
+import vm from 'node:vm'
+import fs from 'node:fs'
+const page=fs.readFileSync('docs/index.html','utf8')
+const script=page.split('<script>')[1].split('</script>')[0]
+new Function(script)
+const ctx=vm.createContext({TextEncoder,TextDecoder,atob,btoa,window:{addEventListener(){}}})
+vm.runInContext(script.slice(0,script.indexOf('const $=id=>')),ctx)
+for(const stored of db.values()){
+ const d=JSON.parse(stored)
+ d.photo='data:image/webp;base64,'+Buffer.alloc(75,255).toString('base64')
+ const fragment=ctx.packCard(d)
+ assert.deepEqual(JSON.parse(JSON.stringify(ctx.unpackCard(fragment))),d)
+ assert.throws(()=>ctx.unpackCard(fragment.slice(0,-3)))
+ assert.throws(()=>ctx.unpackCard(ctx.packCard({...d,photo:'invalid'})))
+}
+console.log('12 static links passed')

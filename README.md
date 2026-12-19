@@ -2,7 +2,7 @@
 
 一个可在手机和桌面浏览器制作、分享和打开的互动电子贺卡网站。选模板，填写收件人、署名和祝福，按需添加照片、年龄或手绘笔迹。可以下载独立 HTML，也可以生成一条短链接。收件人打开链接后直接进入贺卡。
 
-[GitHub Pages 制作与下载](https://lxt-promise.github.io/card-creator/) · [原站制作与短链接](https://xmaspost.atomicburl3.chatgpt.site/) · [小熊礼盒](https://xmaspost.atomicburl3.chatgpt.site/91nhF49h-7) · [树顶点灯](https://xmaspost.atomicburl3.chatgpt.site/q3eNF16JAq) · [立体生日](https://xmaspost.atomicburl3.chatgpt.site/RJtxWZ-mG9)
+[GitHub Pages 制作、长链接与下载](https://lxt-promise.github.io/card-creator/) · [原站制作与短链接](https://xmaspost.atomicburl3.chatgpt.site/) · [小熊礼盒](https://xmaspost.atomicburl3.chatgpt.site/91nhF49h-7) · [树顶点灯](https://xmaspost.atomicburl3.chatgpt.site/q3eNF16JAq) · [立体生日](https://xmaspost.atomicburl3.chatgpt.site/RJtxWZ-mG9)
 
 ![12 款贺卡插画，按编辑器中的顺序排列](docs/assets/covers.webp)
 
@@ -60,7 +60,13 @@ flowchart LR
 | [test.mjs](test.mjs) | 直接调用构建后的 Worker 做接口测试 |
 | [docs/](docs/) | GitHub Pages 发布目录。修改根目录源码后执行 npm run build 生成首页，提交到 main 分支 |
 
-### 分享接口
+### GitHub Pages 长链接
+
+点击“生成分享长链接”后，浏览器压缩照片副本，使用 URL 安全的 Base64 把贺卡写入网址的 `#card1.` 片段。打开链接时在本地校验、还原数据。生成链接不需要保存接口，照片和祝福不会作为请求发到 GitHub。编码不加密，拿到链接的人可以读取内容。链接依赖站点仍可访问。
+
+文字卡通常只有数百个字符，照片卡可能有数万个字符。部分聊天软件会截断链接，建议先试打开，或改发下载的 HTML 文件。静态版代码在 [pages-share.js](pages-share.js)，由构建脚本注入发布页。
+
+### 原站短链接接口
 
 从编辑器所在域名发起 `POST /api/cards`，请求类型为 `application/json`。以下示例生成一张使用默认蛋糕的立体生日卡。
 
@@ -85,14 +91,14 @@ flowchart LR
 
 ## 部署和迁移
 
-原站使用 ChatGPT Sites。此仓库的 GitHub Pages 静态版从 main 分支的 /docs 发布，包含制作、预览和 HTML 下载功能。要独立部署完整服务，请自行配置存储和运行环境。构建后将 `dist/server/index.js` 作为 Worker 入口，将 `dist/client` 作为静态资源目录。运行环境需要提供 `env.ASSETS.fetch` 和支持读取、条件写入的 `env.BUCKET`。编辑器、API 和短链接共用一个域名。部署后应实测保存、用新浏览器打开短链接、上传照片和播放动画。
+原站使用 ChatGPT Sites。此仓库的 GitHub Pages 静态版从 main 分支的 /docs 发布，包含制作、预览、纯前端长链接和 HTML 下载功能。要独立部署完整服务，请自行配置存储和运行环境。构建后将 `dist/server/index.js` 作为 Worker 入口，将 `dist/client` 作为静态资源目录。运行环境需要提供 `env.ASSETS.fetch` 和支持读取、条件写入的 `env.BUCKET`。编辑器、API 和短链接共用一个域名。部署后应实测保存、用新浏览器打开短链接、上传照片和播放动画。
 
 ### 可以用 GitHub 托管吗？
 
 | 目标 | 可行方案 |
 | --- | --- |
 | 保存源码和版本历史 | 将本目录作为 GitHub 仓库，忽略生成的 `dist/`，保留第三方许可证 |
-| 免费展示静态贺卡 | 用 [GitHub Pages](https://docs.github.com/zh/pages/getting-started-with-github-pages/what-is-github-pages) 发布 `docs/`，静态版隐藏了分享按钮。仅发布 `dist/client` 会缺少首页 |
+| 免费展示静态贺卡 | 用 [GitHub Pages](https://docs.github.com/zh/pages/getting-started-with-github-pages/what-is-github-pages) 发布 `docs/`，静态版通过网址片段分享。仅发布 `dist/client` 会缺少首页 |
 | 保留在线生成短链接 | 保留现有全栈部署，或从 GitHub 部署到可运行 Worker 并连接对象存储的平台。GitHub Pages 无法直接运行本项目的 API |
 
 若将前端与 API 分开部署，需调整前端的根路径请求、服务端同源检查与跨域响应，并让短链接指向可处理动态路由的域名。若继续使用原站 API，收件人仍需能访问原站。迁移时应保留旧域名入口和对应存储数据，避免旧链接失效。
