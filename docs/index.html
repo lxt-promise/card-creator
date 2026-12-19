@@ -139,9 +139,41 @@ main{grid-template-columns:54% 40%;gap:6%}.themes{display:grid;grid-template-col
 .t11 .blowRow button{min-height:8.5cqw;touch-action:manipulation}
 .micLevel{position:absolute;left:25%;right:8%;bottom:.15cqw;border-radius:1cqw;background:#e3c5a5;overflow:hidden;height:.75cqw;opacity:var(--listening,0)}
 .micLevel:after{content:"";display:block;background:#378561;height:100%;transform-origin:left;transform:scaleX(var(--level,0))}
+.desktopTools{display:contents}.postmark{display:none}
+@media(min-width:1440px) and (min-height:900px){
+ body:not(.full) :is(header,main,footer){max-width:1460px;padding-inline:48px}
+ header{height:80px}main{padding-top:4px;grid-template-columns:54% 39%;gap:7%}
+ body:not(.full) .stage{padding:28px 0 22px;min-height:min(85svh,960px)}
+ body:not(.full) .card{width:min(80%,calc((100svh - 320px)*.8))}
+ body:not(.full) .scrub{width:78%}
+ .themes{gap:10px 13px}.themes button{font-size:13px}.themes .cardArt{aspect-ratio:1.58}
+ h1{margin:6px 0 0;font-size:30px}
+ aside{position:relative}#filters{position:absolute;top:16px;right:0}
+ #themes{margin-top:20px}textarea{min-height:68px}
+ footer{padding-block:14px}
+ #feedback:empty{display:none}
+}
+@media(min-width:1100px) and (min-height:640px){
+ body.full main{max-width:none}
+ body.full .stage,body.full .stage:has(.t11){flex-direction:row;align-items:center;gap:clamp(55px,6vw,124px);padding:5svh 3vw;background-color:#f6f4eb;background-image:linear-gradient(#b5b39326 1px,transparent 1px),linear-gradient(90deg,#b5b39326 1px,transparent 1px);background-size:36px 36px}
+ body.full .stage #card{width:min(48vw,69svh,820px);max-width:none;flex:none;box-shadow:0 22px 64px #44332329,0 3px 9px #44332316}
+ .full .desktopTools{display:flex;flex-direction:column;align-items:flex-start;width:clamp(350px,25vw,500px)}
+ .full .postmark{display:block;width:100%;border-bottom:1px solid #a4a79388;padding-bottom:30px}
+ .postBrand{display:flex;align-items:center;gap:12px;color:#a63129;font:bold 19px SimSun,serif;letter-spacing:3px}
+ .postBrand span{font:bold 13px Georgia;letter-spacing:3px}
+ .postBrand:before{content:'✦';background:#aa352b;color:#fff5d9;padding:6px 8px;outline:1px dashed #fff5d9;outline-offset:-3px}
+ .postmark h2{font:bold clamp(42px,3.1vw,64px) SimSun,serif;margin:38px 0 16px;letter-spacing:.08em}
+ .postmark p{font:clamp(18px,1.2vw,24px)/1.65 KaiTi,serif;color:#4b6158;margin:0}
+ .full .scrub{width:100%;max-width:none;margin:28px 0 0;font-size:14px}
+ .full .hint{margin-top:28px;font-size:16px}
+ body.full .stage #tip{display:inline-block;background:#214d3e;color:white;border-radius:40px;padding:14px 23px!important;font:16px/1.4 "Microsoft YaHei",sans-serif}
+ .full .hint #again{border:0;font-size:15px;padding-left:3px}
+ .full .soundbar{margin-top:25px}.full .soundbar button{font-size:14px;padding:9px 18px}
+ body.full #back{margin-top:36px;font-size:15px;color:#5e6c5f}
+}
 #share,#privacy,#linkBox{display:none!important}#save{background:#ae3328;color:white;padding:14px}</style>
 <body><header><b><svg width="39" height="39" viewBox="0 0 40 40"><rect x="2" y="2" width="36" height="36" rx="4" fill="#ac3529" stroke="#faf8f2" stroke-width="3" stroke-dasharray="3 3"/><path fill="#fff7dd" d="M20 6L12 17H16L9 25H13L7 30H33L27 25H31L24 17H28Z"/><path stroke="#fff7dd" stroke-width="3" d="M20 29v5"/></svg>冬日邮局<small>WINTER POST</small></b><button id="preview"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 10Q10 -3 19 10Q10 23 1 10Z"/><circle cx="10" cy="10" r="3"/></svg>预览贺卡</button></header>
-<main><section class="stage"><div class="card" id="card" tabindex="0" role="button" aria-label="开合贺卡"></div><div class="scrub" id="scrub" hidden>合上<input id="progress" aria-label="展开进度" type="range" min="0" max="1000" value="0">展开</div><div class="hint"><button style="margin:0;padding:0;border:0" id="tip"></button><button id="again">↻ 重播</button></div><div class="soundbar"><button id="music" type="button" aria-pressed="false">▷ 播放音乐</button><button id="effects" type="button" aria-pressed="true">音效 开</button></div><button id="back">← 返回编辑</button></section>
+<main><section class="stage"><div class="card" id="card" tabindex="0" role="button" aria-label="开合贺卡"></div><div class="desktopTools"><div class="postmark"><div class="postBrand">冬日邮局 <span>WINTER POST</span></div><h2 id="postName"></h2><p id="postLine"></p></div><div class="scrub" id="scrub" hidden>合上<input id="progress" aria-label="展开进度" type="range" min="0" max="1000" value="0">展开</div><div class="hint"><button style="margin:0;padding:0;border:0" id="tip"></button><button id="again">↻ 重播</button></div><div class="soundbar"><button id="music" type="button" aria-pressed="false">▷ 播放音乐</button><button id="effects" type="button" aria-pressed="true">音效 开</button></div><button id="back">← 返回编辑</button></div></section>
 <aside><div class="tag">✦ CARD COLLECTION</div><h1>制作贺卡</h1><div id="filters" role="group" aria-label="贺卡分类"></div><div class="themes" id="themes"></div>
 <div class="fields"><label><span id="whoLabel">收件人</span><input id="who" maxlength="12" value="亲爱的你"></label><label>署名<input id="fromName" maxlength="12" value="想念你的朋友"></label></div>
 <div id="ageRow" hidden><label for="age">年龄</label><input id="age" type="number" min="1" max="120" inputmode="numeric" value="25"><small id="ageHint"></small></div><label><div class="row">祝福语<span class="muted" id="count"></span></div><textarea id="msg" maxlength="64" rows="2">愿你在落雪的日子里，有热茶暖手，有人惦念。圣诞快乐，岁岁平安！</textarea></label>
@@ -1096,7 +1128,11 @@ function lightTree(on){
 }
 function toggle(on){if(special())return;if(t===1)return lightTree(on);if(t>=3){play(+on);return}c.classList.toggle('open',on);$('tip').textContent=c.classList.contains('open')?'点击合上贺卡':['点击拆开来信','点击打开星光贺卡','点击翻开相册'][t]}
 const isBirthday=i=>i===4||i===11
+const postLines=['雪落在屋顶，信里装着想念。','点亮树梢的星，等一场金色的雪。','三张照片，三句没说完的话。','隔着屏幕，也想给你一个拥抱。','把新一岁的快乐，藏在这道折痕里。','把散落的星星，连成一棵圣诞树。','打开这扇窗，看看冬天送来的花。','把一起走过的日子，装进星光里。','画一颗星，许一个明年的愿望。','一笔一笔，画出属于你的圣诞树。','雪下面，藏着一份给你的礼物。','闭上眼，许个愿，再吹灭蜡烛。']
 function show(open=false){
+const oldChristmas=t===4&&sent&&sent.age==null
+$('postName').textContent=oldChristmas?'立体圣诞':names[t]
+$('postLine').textContent=oldChristmas?'打开贺卡，迎接圣诞。':postLines[t]
 soundtrack.reset();
 $('ageRow').hidden=!isBirthday(t);$('whoLabel').textContent=isBirthday(t)?'姓名':'收件人';$('ageHint').textContent=t===4?'封面与展开页同步显示年龄':candleCount()+' 根蜡烛 · 整十岁点 1 根';stopScene();epoch++;stopScene=action=()=>{};$('albumFields').hidden=t!==2;$('single').hidden=t===2;c.removeAttribute('aria-label');c.setAttribute('role','button');c.tabIndex=0;cancelAnimationFrame(frame);$('scrub').hidden=t<3||t>=8;drag=null;moved=false
 if(special())interactive();else{c.className='card t'+t+(t>=3?' fx':'');if(t>=3){
