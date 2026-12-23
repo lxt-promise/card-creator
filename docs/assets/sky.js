@@ -1,5 +1,6 @@
 // Interactive celestial card. World units are relative to the height of the tree.
 function openStarlight(){
+ const home=winter.on,details=home?winter.sky:skyState
  const fullscreen=document.body.classList.contains('full')
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
  const D=document, find=q=>c.querySelector(q)
@@ -16,18 +17,30 @@ function openStarlight(){
    mail:'<rect x="2" y="4.5" width="20" height="15" rx="2.3"/><path d="m3 6 9 7 9-7M3 18l6-7m12 7-6-7"/>',
    tone:'<path d="M4 18A10 10 0 1 1 22 10q0 4-5 4h-2a2 2 0 0 0-1 4q2 4-3 4-5-.3-7-4Z"/><circle cx="7" cy="10" r="1.2"/><circle cx="12" cy="6" r="1.2"/><circle cx="17" cy="9" r="1.2"/>'
  }
- const controls=[['sky','星云'],['tone','换色'],['fire','烟花'],['wish','许愿'],['mail','拆信']]
+ if(home)glyphs.mail='<rect x="2" y="8" width="20" height="4" rx="1"/><path d="M4 12v9h16v-9M12 8v13M12 8C2 9 4 0 9 4zm0 0c10 1 8-8 3-4z"/>'
+ const controls=[['sky','星云'],['tone','换色'],['fire','烟花'],['wish','许愿'],['mail',home?'拆礼物':'拆信']]
  c.className='card cosmos';c.style.background='#070f23'
  c.removeAttribute('role');c.removeAttribute('tabindex')
- c.innerHTML=`<canvas class="universe" tabindex="0" role="img" aria-label="3D 星空圣诞树。方向键旋转，空格放烟花，回车读信。"></canvas>
- <div class="stellarHead"><div class="starBrand">✦　WINTER POST　✦</div><h2>Merry<span> Christmas</span></h2><div class="dedicate">致　<b></b></div></div>
+ c.innerHTML=`<canvas class="universe" tabindex="0" role="img" aria-label="3D 星空圣诞树。方向键旋转，空格放烟花，回车打开。"></canvas>
+ <div class="stellarHead"><div class="starBrand">✦　${home?"冬日邮局　":""}WINTER POST　✦</div><h2>Merry<span> Christmas</span></h2><div class="dedicate"><b></b></div>
+ ${home&&!sent?'<button class="makeCard" type="button"><svg viewBox="0 0 24 24" width="20" fill="none" stroke="currentColor" stroke-width="1.55"><path d="M15 5l4 4m-7 7-6 2 2-6L18 2l4 4zM11 4H3v17h17v-8"/></svg>制作贺卡<span>→</span></button>':''}</div>
+ ${home?'<div class="giftPlinth"><div class="giftFloor"></div><div class="giftHint"></div></div>':''}
  <div class="starPanel"><div class="starGuide" role="status"></div><div class="starDock">${controls.map(([key,title])=>'<button data-do="'+key+'" type="button"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true">'+glyphs[key]+'</svg><span>'+title+'</span></button>').join('')}</div></div>
- <button class="skyWish" hidden type="button"></button>
+ <button class="skyWish" hidden type="button" aria-label="展开树上的心愿纸条"><svg viewBox="0 0 72 80" aria-hidden="true">
+ <path d="M36 2 Q29 14 35 25" fill="none" stroke="#ffda86" stroke-width="1.8"/><circle cx="36" cy="4" r="3.5" fill="#ffeba4"/>
+ <path d="M13 17H59V63L48 75H13Z" fill="#fff1ce" stroke="#f6d69c" stroke-width="1.7"/>
+ <path d="M17 21H55V61L46 71H17Z" fill="none" stroke="#c79551" stroke-width=".9" stroke-dasharray="2,2"/>
+ <path d="M48 75V63H59Z" fill="#d4a369"/><path d="M13 28H59" stroke="#b73c30" stroke-width="3"/>
+ <path d="M35 28C11 26 23 9 35 28C48 8 56 27 35 28Z" stroke="#ac3630" stroke-width="2.5" fill="none"/>
+ <circle cx="35" cy="28" r="3" fill="#e3a749"/><path d="M36 36L39.2 44 48 45 41 51 43 60 36 55 29 60 31 51 24 45 33 44Z" fill="#d6a14b"/><path d="M35 39L33 47 27 46Z" fill="#ffee90"/>
+ </svg></button>
  <button class="skyView" type="button" aria-label="全屏预览">⛶</button>
  <div class="starModal" hidden><section role="dialog" aria-modal="true" aria-label="星光来信与许愿"><button class="starClose" aria-label="关闭">×</button>
  <div class="starLetter"><div class="starSeal">✦</div><small>WINTER POST　·　星光来信</small>
  <div class="wishPhoto"></div><b id="outwho"></b><p id="outmsg"></p><div class="starSign">—— <span id="outfromName"></span></div></div>
- <form class="starForm"><div class="starSeal">✦</div><label>把心愿挂上树<input maxlength="24" autocomplete="off" placeholder="愿我们明年一起看雪" required></label><small></small><button type="submit">点亮星愿</button><button type="button" class="unpin">摘下心愿</button></form>
+ <div class="wishRead" hidden><div class="starSeal">✦</div><small>WINTER POST　·　星愿笺</small><p></p><button type="button" class="wishEdit">修改心愿</button><button type="button" class="unpin">摘下纸条</button></div>
+ <form class="starForm"><div class="starSeal">✦</div><label for="wishText">把心愿挂上树</label><div class="wishOptions"></div>
+ <input id="wishText" maxlength="24" autocomplete="off" aria-label="心愿内容" placeholder="也可以写下自己的心愿，最多 24 字" required><small></small><button type="submit">挂上心愿</button></form>
  </section></div>`
  const view=find('canvas'), g=view.getContext('2d',{alpha:false})
  const b=k=>find('[data-do="'+k+'"]'),modal=find('.starModal'),form=find('.starForm'),pin=find('.skyWish'),guide=find('.starGuide')
@@ -62,7 +75,7 @@ function openStarlight(){
    }
    return a
  }
- let pal=skyState.tone,colors,glints,baubles,bg
+ let pal=details.tone,colors,glints,baubles,bg
  let W,H,X,Y,S,wide,scale,now=0,last=0,spin=0,angle=.17,lean=.03,swirl=reduced?0:1,galaxy=false
  let runId=0,closed=false,onScreen=true,down=null,hold=0,noticeUntil=0,lastTap=-10,flight=-12,photoPos=null,fire=[],focusBefore
  const coords=list(4200,i=>{
@@ -77,8 +90,8 @@ function openStarlight(){
  const lights=list(510,i=>{let h=.033+.96*i/510;return {h,r:.022+.44*h,a:twopi*(4.75*h+.085)}})
  const dust=list(310,i=>({x:random(),y:random(),r:random(),a:random()*twopi}))
  const stars=list(130,i=>[random(),random(),random(),random()*6])
- const skyWish=()=>{pin.hidden=!skyState.wish;pin.textContent='✦  '+skyState.wish}
- const standard=()=>galaxy?'拖动旋转星云 · 点夜空放烟花':'拖动旋转 · 轻点树顶换色 · 长按许愿'
+ const skyWish=()=>{pin.hidden=!details.wish||galaxy}
+ const standard=()=>galaxy?'拖动旋转星云 · 点夜空放烟花':details.wish?'轻点小纸条，读一读心愿':'拖动旋转 · 轻点树顶换色 · 长按许愿'
  function notify(text,sec=2.8){guide.textContent=text;noticeUntil=now+sec}
  function sky(){
   let prevSeed=rnd;rnd=193
@@ -130,6 +143,12 @@ function openStarlight(){
    S=wide?min(.676*H,W*.49):min(W*.89,H*(fullscreen ? .481 : .432))
    Y=wide?(H-S*1.05)*.47:H*(fullscreen ? .497 : .509)-S*.5
    c.classList.toggle('wideSky',wide)
+   if(home){
+    const floor=find('.giftPlinth')
+    floor.style.left=X+'px';floor.style.top=Y+S*1.10+'px'
+    floor.style.setProperty('--unit',max(47,min(S*.168,134,W*.212))+'px')
+   }
+   pin.style.width=max(51,min(S*.158,108))+'px'
    g.setTransform(scale,0,0,scale,0,0)
    sky()
  }
@@ -241,7 +260,11 @@ function openStarlight(){
   g.globalCompositeOperation='lighter'
   star(starX,starY,S*(.058+.006*sin(2.5*now)))
   g.globalCompositeOperation='source-over'
-  if(m<.5)gifts()
+  if(!home&&m<.5)gifts()
+  if(!pin.hidden){
+   const dx=.11*sin(phase+.34),swing=reduced?0:sin(now*1.9)*4
+   pin.style.transform='translate3d('+(X+S*dx)+'px,'+(Y+S*(.255+dx*.08))+'px,0) translateX(-50%) rotate('+(-9+swing)+'deg)'
+  }
   photoPos=null
   const pic=find('.wishPhoto img')
   if(m<.6&&pic?.naturalWidth){
@@ -306,29 +329,45 @@ function openStarlight(){
  }
  function display(){
   const node=find('.dedicate b')
-  node.textContent=$('who').value.trim()||'亲爱的你'
+  node.textContent=home&&!sent?'把想念，藏进树下的礼物里。':'致　'+($('who').value.trim()||'亲爱的你')
  }
- const change=()=>{if(!sent)clearLink()}
+ const change=()=>{if(home)return winter.saveSky();if(!sent)clearLink();return true}
  function changeTone(){
-  pal=skyState.tone=(pal+1)%palettes.length
+  pal=details.tone=(pal+1)%palettes.length
   setPalette();change();notify('星光 · '+colors[0]);soundtrack.cue('sparkle')
  }
  function toggleCloud(){
-  galaxy=!galaxy;b('sky').lastElementChild.textContent=galaxy?'聚树':'星云';b('sky').setAttribute('aria-pressed',String(galaxy))
+  galaxy=!galaxy;skyWish();c.classList.toggle('cloudMode',galaxy);b('sky').lastElementChild.textContent=galaxy?'聚树':'星云';b('sky').setAttribute('aria-pressed',String(galaxy))
   soundtrack.cue('finish');notify(galaxy?'星光散开了 · 点「聚树」还原':'星光重新聚成了树')
  }
  function dismiss(){
-   modal.hidden=true;focusBefore?.focus({preventScroll:true})
+   modal.hidden=true;wishRead.querySelector('p').textContent='';focusBefore?.focus({preventScroll:true})
  }
- function openPanel(wish=false){
-   focusBefore=D.activeElement
-   form.hidden=!wish;find('.starLetter').hidden=wish
+ const wishRead=find('.wishRead'),input=form.querySelector('input')
+ const presets=['家人健康平安','新的一年，万事胜意','遇见双向奔赴的爱','学业有成，逢考必过','工作顺利，早日升职','和喜欢的人一起看雪']
+ function selectWish(){
+  for(const btn of find('.wishOptions').children)btn.setAttribute('aria-pressed',btn.textContent===input.value)
+ }
+ for(const line of presets){
+  const button=D.createElement('button')
+  button.type='button';button.textContent=line
+  button.onclick=()=>{input.value=line;selectWish()}
+  find('.wishOptions').append(button)
+ }
+ input.oninput=selectWish
+ function openPanel(wish=false,reading=false){
+   if(!wish&&home){b('mail').click();return}
+   if(modal.hidden)focusBefore=D.activeElement
+   form.hidden=!wish||reading;find('.starLetter').hidden=wish;wishRead.hidden=!reading
    modal.hidden=false
-   if(wish){
-    form.querySelector('input').value=skyState.wish
-    form.querySelector('small').textContent=sent?'这次许愿只留在当前页面':'心愿会和贺卡一起送出'
-    find('.unpin').hidden=!skyState.wish
-    form.querySelector('input').focus({preventScroll:true})
+   if(reading){
+    wishRead.querySelector('p').textContent=details.wish
+    find('.starClose').focus({preventScroll:true})
+   }else if(wish){
+    input.value=details.wish;selectWish()
+    form.querySelector('small').textContent=sent?'只在当前页面有效，刷新后还原':home?'这张纸条只保存在当前浏览器':'这张纸条会随星河贺卡一起送出'
+    form.querySelector('button[type=submit]').textContent=details.wish?'更新心愿':'挂上心愿'
+    find('.starClose').focus({preventScroll:true})
    }else find('.starClose').focus({preventScroll:true})
    soundtrack.cue('paper')
  }
@@ -336,14 +375,15 @@ function openStarlight(){
   e.preventDefault()
   const input=form.querySelector('input')
   if(!input.value.trim()){input.focus();return}
-  skyState.wish=input.value.trim();change();skyWish();dismiss()
+  details.wish=input.value.trim();const saved=change();skyWish();dismiss()
   if(galaxy)toggleCloud()
-  fireworks(X,Y+S*.36);soundtrack.cue('gift');notify('愿这颗星替你守住心愿')
+  fireworks(X,Y+S*.36);soundtrack.cue('gift');notify(saved?'心愿已挂上树 · 轻点纸条查看':'心愿只在本页有效，浏览器未允许保存')
  }
- find('.unpin').onclick=()=>{skyState.wish='';change();skyWish();dismiss()}
+ find('.wishEdit').onclick=()=>openPanel(true)
+ find('.unpin').onclick=()=>{details.wish='';input.value='';wishRead.querySelector('p').textContent='';change();skyWish();dismiss();notify('已摘下心愿纸条')}
  find('.starClose').onclick=dismiss
- pin.onclick=()=>openPanel(true)
- if(photo){const img=new Image();img.src=photo;img.alt='随信照片';find('.wishPhoto').append(img)}
+ pin.onclick=()=>openPanel(true,true)
+ if(!home&&photo){const img=new Image();img.src=photo;img.alt='随信照片';find('.wishPhoto').append(img)}
  modal.onclick=e=>{if(e.target===modal)dismiss()}
  modal.onkeydown=e=>{
   if(e.key==='Escape'){e.stopPropagation();dismiss()}
@@ -358,6 +398,10 @@ function openStarlight(){
   fireworks(W*.25,H*.30);fireworks(W*.74,H*.37,.26);fireworks(W*.48,H*.23,.53);soundtrack.cue('sparkle')
  }
  b('wish').onclick=()=>openPanel(true);b('mail').onclick=()=>openPanel(false)
+ if(home){
+   if(!sent)find('.makeCard').onclick=winter.goEdit
+   winter.install(c,b('mail'),notify,()=>{if(galaxy){toggleCloud();swirl=0}})
+ }
  function cancel(){clearTimeout(hold);down=null}
  const pos=e=>{let r=view.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]}
  view.onpointerdown=e=>{
@@ -384,7 +428,7 @@ function openStarlight(){
    if(drag)return
    if(photoPos&&Math.hypot(x-photoPos[0],y-photoPos[1])<photoPos[2]){openPanel();return}
    if(Math.hypot(x-starX,y-starY)<max(25,S*.086)){changeTone();return}
-   if(!galaxy&&abs(x-X)<S*.26&&abs(y-(Y+S*1.04))<S*.122){openPanel();return}
+   if(!galaxy&&abs(x-X)<S*.26&&abs(y-(Y+S*1.04))<S*.122){if(home)find('.treeBox')?.click();else openPanel();return}
    if(now-lastTap<.32&&!reduced){flight=now;lastTap=-10;soundtrack.cue('gift');notify('雪橇正飞向你的冬夜');return}
    lastTap=now
    fireworks(x,y);soundtrack.cue('star',fire.length%6)
@@ -404,8 +448,8 @@ function openStarlight(){
      if(!down&&!reduced)angle+=dt*(spin+.235)
      spin*=Math.exp(-dt*3.8)
      swirl=limit(swirl+(galaxy?1:-1)*(reduced?1:dt*.76))
-     if(now>=noticeUntil){let hint=!galaxy&&Math.floor(now/7)%2?'点夜空放烟花 · 双击迎雪橇 · 点礼盒读信':standard();if(guide.textContent!==hint)guide.textContent=hint}
-     drawScene()
+     if(now>=noticeUntil){let hint=!galaxy&&Math.floor(now/7)%2?(home?'轻点放烟花 · 双击迎雪橇 · 点礼盒拆礼物':'点夜空放烟花 · 双击迎雪橇 · 点礼盒读信'):standard();if(guide.textContent!==hint)guide.textContent=hint}
+     if(!$('openGift').open)drawScene()
    }
    runId=requestAnimationFrame(tick)
  }
@@ -420,7 +464,7 @@ function openStarlight(){
  $('tip').textContent='打开星光来信';action=()=>openPanel()
  start()
  stopScene=()=>{
-   closed=true;cancel();cancelAnimationFrame(runId);observer?.disconnect();resizer?.disconnect()
+   c.endGifts?.();closed=true;cancel();cancelAnimationFrame(runId);observer?.disconnect();resizer?.disconnect()
    D.removeEventListener('visibilitychange',start);window.removeEventListener('resize',fit);delete c.skySync
  }
 }

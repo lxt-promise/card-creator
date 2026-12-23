@@ -6,6 +6,7 @@ const key=code=>'cards/v1/'+code+'.json'
 function validate(d){
  if(!d||!Number.isInteger(d.t)||d.t<0||d.t>12||typeof d.cut!=='boolean')return false
  for(let [k,n] of [['who',12],['msg',64],['fromName',12]])if(typeof d[k]!=='string'||d[k].length>n)return false
+ if(d.wrapped!==undefined&&typeof d.wrapped!=='boolean')return false
  if(d.tone!==undefined&&(d.t!==12||!Number.isInteger(d.tone)||d.tone<0||d.tone>3))return false
  if(d.wish!==undefined&&(d.t!==12||typeof d.wish!=='string'||d.wish.length>24))return false
  if(d.age!==undefined&&(![4,11].includes(d.t)||!Number.isInteger(d.age)||d.age<1||d.age>120))return false
@@ -32,8 +33,8 @@ async function handle(req,env){
    d=JSON.parse(new TextDecoder().decode(buf))
   }catch{return json({error:'贺卡数据有误'},400)}
   if(!validate(d))return json({error:'请检查照片和祝福内容'},400)
-  const {t,who,fromName,msg,photo,cut,photos,backs,ink,age,date,tone,wish}=d
-  const body=JSON.stringify({t,who,fromName,msg,photo,cut,photos,backs,ink,age,date,tone,wish})
+  const {t,who,fromName,msg,photo,cut,photos,backs,ink,age,date,tone,wish,wrapped}=d
+  const body=JSON.stringify({t,who,fromName,msg,photo,cut,photos,backs,ink,age,date,tone,wish,wrapped})
   for(let i=0;i<4;i++){
    const code=btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(8)))).replaceAll('+','-').replaceAll('/','_').slice(0,10)
    const saved=await env.BUCKET.put(key(code),body,{onlyIf:{etagDoesNotMatch:'*'}})

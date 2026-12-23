@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>冬日邮局 · 节日贺卡</title>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>冬日邮局 · 星空圣诞树与互动贺卡</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#faf8f2;color:#263e34;font:14px "Microsoft YaHei",sans-serif}button,input,textarea{font:inherit;color:inherit}button{background:none;border:0;cursor:pointer;padding:0}header,main,footer{max-width:1130px;margin:auto;padding:0 4%}header,footer,.row{display:flex;align-items:center;justify-content:space-between}header{height:90px}header b{font: bold 23px SimSun,serif;letter-spacing:2px;display:flex;align-items:center;gap:10px}header small,footer{font:12px Georgia;letter-spacing:2px}header small{border-left:1px solid #d6d7cc;padding-left:16px;margin-left:6px}#preview{border:1px solid #bdc7bb;border-radius:24px;padding:10px 19px;display:flex;align-items:center;gap:8px}main{display:grid;grid-template-columns:55% 1fr;gap:6%;align-items:center;padding-top:16px}.stage{background-color:#ebece3;background-image:linear-gradient(#cdd2be44 1px,transparent 1px),linear-gradient(90deg,#cdd2be44 1px,transparent 1px);background-size:26px 26px;border-radius:22px;display:grid;place-items:center;padding:36px 0 23px;position:relative}.card{width:77%;aspect-ratio:4/5;position:relative;overflow:hidden;box-shadow:0 15px 30px #34312330,0 2px 6px #34312325;container-type:inline-size;isolation:isolate;cursor:pointer;border-radius:5px}.card>svg,.cover,.letter,.flakes{position:absolute;inset:0;width:100%;height:100%}.hint{margin-top:23px;color:#58695e;font-size:13px;letter-spacing:1px}.hint button{margin-left:14px;border-left:1px solid #bcc4b8;padding-left:13px}.cover{transition:transform 1s,opacity .85s;transform-origin:left;z-index:1}.cover svg{display:block;width:100%;height:100%}.letter{background:#fff8e7;inset:5%;width:90%;height:90%;display:flex;align-items:center;flex-direction:column;justify-content:center;padding:6%;text-align:center;box-shadow:0 5px 30px #0003;outline:1px solid #b89153;outline-offset:-9px;transition:transform .95s cubic-bezier(.2,.8,.3,1);transform:translateY(120%);z-index:3}.open .letter{transform:none}.open .cover{transform:translateY(68%)}.t1.open .cover{opacity:.12;transform:scale(1.2)}.t2.open .cover{transform:perspective(900px) rotateY(-105deg)}.t2 .letter{transform:none;z-index:0}.letter svg{width:35%;aspect-ratio:1;border-radius:50%;margin-bottom:5%;outline:1px solid #b89153;outline-offset:4px}.letter b{margin-bottom:4%}.t1 .letter{background:#122e4c;color:#fff6db}.t1 .letter b,.t1 .letter small{color:#ffdb93}.open .flakes{opacity:.18}.letter img{width:52%;height:32%;object-fit:cover;border:5px solid white;box-shadow:0 3px 12px #0002;transform:rotate(-4deg);margin-bottom:5%}.letter b{font:italic bold 7cqw Georgia;color:#ae3328} .letter>*{flex-shrink:0}.letter p{font:4.2cqw/1.7 KaiTi,serif;white-space:pre-line;overflow-wrap:anywhere;width:100%;margin:3% 0}.letter strong{font:5cqw KaiTi,serif;overflow-wrap:anywhere;max-width:100%}.letter small{font:4cqw KaiTi,serif;color:#95382c;overflow-wrap:anywhere;max-width:100%}.flakes{pointer-events:none;z-index:2}.flakes i{position:absolute;background:white;border-radius:50%;animation:fall linear infinite}@keyframes fall{from{transform:translate(0,-5cqw)}to{transform:translate(8cqw,126cqw)}}
 .t1:not(.open){cursor:default}
@@ -242,21 +242,125 @@ body.full .stage.isSky #back{margin:0;color:#f6e7bc}
 @media(max-height:550px) and (orientation:landscape){.wideSky .starDock button{padding:6px 0;font-size:12px}.wideSky .starDock svg{width:18px}.wideSky .starPanel{bottom:7%}.wideSky .stellarHead{top:18%}}
 .full .stage.isSky:has(.starModal:not([hidden])) .desktopTools,.stage.isSky:has(.starModal:not([hidden])) .desktopTools{visibility:hidden}
 
+
+/* 树下的冬日邮局 */
+body.atTree{background:#060c21;overflow:hidden}
+body.atTree.full #back{display:none}
+.atTree .stellarHead .dedicate{font:clamp(13px,3.6cqw,20px) KaiTi,serif;letter-spacing:.08em}
+.atTree .wideSky .stellarHead{top:17%}
+.atTree .wideSky .dedicate{font-size:min(1.6vw,2.9svh)}
+.atTree .wideSky .starPanel{bottom:12%}
+.makeCard{pointer-events:auto;display:inline-flex;align-items:center;justify-content:center;gap:.65em;font-weight:bold;letter-spacing:.12em;color:#36230e;border:1px solid #fff4cfc9;border-radius:40px;background:linear-gradient(115deg,#fff1c6,#edbf71);box-shadow:inset 0 1px 2px #ffffffe8,0 5px 32px #e8bb5022;transition:transform .25s,box-shadow .25s}
+.makeCard:hover{transform:translateY(-2px);box-shadow:0 2px 26px #f6ce7459;filter:none}
+.makeCard span{font:1.3em Georgia;margin-left:.5em}
+.wideSky .makeCard{margin-top:4svh;padding:0 1.6em;font-size:clamp(14px,1.3vw,21px);height:clamp(42px,6.8svh,66px)}
+.cosmos:not(.wideSky) .makeCard{position:absolute;left:-1%;top:-6svh;font-size:13px;height:32px;padding:0 13px;gap:6px;letter-spacing:.04em}
+.cosmos:not(.wideSky) .makeCard span{display:none}
+.cosmos:not(.wideSky) .makeCard svg{width:15px}
+.atTree .starBrand{letter-spacing:.19em}
+.atTree:not(.sent) .starDock button:last-child{color:#ffe6af;background:linear-gradient(135deg,#6e384ad9,#922d3dcf)}
+.giftPlinth{position:absolute;z-index:1;pointer-events:none;transition:opacity .5s,transform .6s;animation:arriveGift 1.35s ease-out both}
+@keyframes arriveGift{0%,45%{opacity:0;translate:0 -24px}85%{opacity:1;translate:0 3px}100%{translate:0 0}}
+.cloudMode .giftPlinth{visibility:hidden;transform:translateY(30px)}
+.giftHint{position:absolute;top:1.6svh;left:0;transform:translateX(-50%);font-size:clamp(12px,1.7svh,16px);letter-spacing:.13em;white-space:nowrap;color:#ffe8b4;text-shadow:0 1px 6px #000}
+.giftFloor{position:relative}
+.treeBox{position:absolute;pointer-events:auto;bottom:0;left:calc(var(--x)*var(--unit));width:max(42px,calc(var(--size)*var(--unit)));transform:translateX(-50%);filter:drop-shadow(0 4px 8px #03102391);transition:scale .25s}
+.treeBox svg{width:100%;display:block;overflow:visible}
+.treeBox .giftLid{transform-origin:50px 47px;transition:transform .4s}
+.treeBox:hover,.treeBox:focus-visible{filter:drop-shadow(0 0 13px #ffd482a1)}
+.treeBox:hover .giftLid{transform:translateY(-5px) rotate(-4deg)}
+.treeBox:first-child:after{content:'✦';position:absolute;color:#fffada;font-size:calc(var(--unit)*.34);right:4%;top:0;line-height:1;text-shadow:0 0 11px #ffb824;animation:giftSpark 2.5s ease-in-out infinite}
+@keyframes giftSpark{50%{transform:rotate(60deg) scale(.46);opacity:.48}}
+.treeBox.untying{z-index:7!important;animation:unwrapBody .8s ease both}
+.treeBox.untying .giftLid{animation:unwrapLid .74s ease both}
+.treeBox.untying:before{content:'';position:absolute;inset:-100%;pointer-events:none;background:radial-gradient(#fff9dd,#ffdd7999 20%,transparent 65%);animation:unwrapSun .75s ease-in both}
+@keyframes unwrapBody{20%{transform:translateX(-50%) rotate(7deg) scale(.9)}60%,100%{transform:translate(-50%,-20%) scale(1.25)}}
+@keyframes unwrapLid{23%{transform:rotate(-6deg)}85%,100%{transform:translate(-30px,-83px) rotate(-25deg);opacity:0}}
+@keyframes unwrapSun{0%,30%{transform:scale(0)}100%{transform:scale(1.8)}}
+.cosmos .skyWish{position:absolute;left:0;top:0;padding:0;border:0;box-shadow:none;background:none;transform-origin:50% 0;will-change:transform;filter:drop-shadow(0 3px 5px #13082088);z-index:2}
+.skyWish svg{display:block;width:100%;overflow:visible;transition:scale .2s}
+.skyWish:hover svg,.skyWish:focus-visible svg{scale:1.12;filter:drop-shadow(0 0 8px #ffcd54)}
+.starModal:not([hidden]){grid-template-rows:minmax(0,1fr)}
+.starModal section{text-align:center}
+.starForm label{display:block;margin:0 0 16px;color:#7f2928;font-weight:bold}
+.wishOptions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.wishOptions button{padding:10px 2px;font-size:clamp(12px,3.2cqw,14px);border:1px solid #cfb99180;background:#fffaf0;border-radius:8px;color:#644931}
+.wishOptions button[aria-pressed=true]{background:#f8e2cc;border-color:#ac473c;color:#952521}
+.starForm input{margin:14px 0 8px;padding:12px;font-size:16px;width:100%;background:#fffef9}
+.starForm input::placeholder{font-size:13px}
+.wishRead p{font:clamp(22px,5.2cqw,30px)/1.8 KaiTi,serif;letter-spacing:.08em;overflow-wrap:anywhere;color:#8b2d31}
+.wishRead small{letter-spacing:.15em;color:#906439}
+.wishRead button{padding:9px 16px;border-radius:30px;font-size:14px;background:#8d3030;color:#fff9de}
+.wishRead .unpin{margin-left:7px;color:#794433;background:transparent}
+#goTree{display:flex;align-items:center;gap:12px}
+#goTree .returnLabel{border-left:1px solid #bbbda9;padding-left:16px;font-size:13px;color:#50665b}
+#goTree:hover .returnLabel{text-decoration:underline}
+#goTree small{display:none}
+.sendOptions{display:flex;gap:9px;margin-top:12px}
+.sendOptions .primary{margin:0;flex:1;padding:13px 2px}
+#place{background:#265247}
+#wrapRow{display:flex;align-items:center;gap:6px;font-size:13px;margin:12px 0 0;color:#3a524b;font-weight:400;cursor:pointer}
+#wrap{margin:0;accent-color:#215141;width:16px;height:16px}
+.storeNote{font-size:12px;color:#687468;margin:7px 0 0}
+#giftList,#openGift{border:0;padding:0}
+#giftList::backdrop,#openGift::backdrop{background:#03091cd1;backdrop-filter:blur(7px)}
+#giftList{width:min(92vw,425px);padding:28px 24px;color:#382a23;border-radius:20px;background:#fffaed}
+#giftList h2{font:24px KaiTi,serif;color:#753632;text-align:center}
+#giftList .storageHint{font-size:12px;text-align:center;color:#756247;margin:18px 0 0}
+.parcels{max-height:58svh;overflow:auto}
+.parcels>div,.parcels button:first-child{display:flex;align-items:center;gap:10px}
+.parcels>div{padding:8px 0;border-bottom:1px dashed #d7b88a}
+.parcels button:first-child{flex:1;text-align:left;min-width:0;padding:10px 0}
+.parcels svg{color:#9b352c;flex-shrink:0}
+.parcels b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.parcels button:last-child{font-size:12px;color:#a14134;padding:8px 0}
+#openGift[open]{position:fixed;inset:0;display:flex;flex-direction:column;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;background:#0b1430;color:#ffeab5;animation:openParcel .46s ease both}
+#openGift iframe{flex:1;width:100%;min-height:0;border:0}
+.giftBar{height:52px;display:flex;gap:18px;align-items:center;padding:0 4%;font-size:14px}
+.giftBar button{padding:8px 0}
+.giftBar button:first-child{margin-right:auto}
+#giftTitle{position:absolute;left:50%;transform:translateX(-50%);letter-spacing:.1em}
+#giftResult[hidden]{display:none}
+#giftResult{color:#323c36;background:#fff7e7;border-radius:0;border:0;margin:0;padding:10px;text-align:center}
+@keyframes openParcel{from{opacity:0;transform:scale(.93)}}
+@media(max-width:760px){
+ #giftTitle{display:none}
+ #goTree{gap:7px}#goTree .returnLabel{padding-left:7px;font-size:12px}
+ #goTree b{font-size:16px;gap:4px}#goTree b svg{width:30px}
+ #preview{padding:8px 11px;font-size:12px}
+ .giftBar{font-size:13px}
+ .giftHint{top:1.2svh}
+ .atTree .cosmos:not(.wideSky) .makeCard{min-height:34px}
+ .atTree .cosmos:not(.wideSky) .starBrand{letter-spacing:.14em}
+ .atTree .stage.isSky .soundbar button{padding:0 9px;min-height:32px}
+ body:not(.full) header{position:sticky;top:0;background:#faf8f2f5;z-index:12;box-shadow:0 3px 14px #443c2c08}
+ #filters{scroll-margin-top:136px}
+}
+@media(max-height:700px) and (orientation:portrait){.giftHint{display:none}.atTree .starPanel{bottom:3%}.atTree .starGuide{font-size:10px}}
+@media(max-height:550px) and (orientation:landscape){
+ .atTree .wideSky .stellarHead{top:10%}.atTree .wideSky .makeCard{margin-top:3svh;height:32px;font-size:12px}
+ .atTree .wideSky .starPanel{bottom:6%}.giftHint{display:none}
+}
+@media(prefers-reduced-motion:reduce){.giftPlinth,.treeBox:first-child:after,.treeBox.untying,.treeBox.untying:before,.treeBox.untying .giftLid,#openGift[open]{animation:none}}
 </style>
-<body><header><b><svg width="39" height="39" viewBox="0 0 40 40"><rect x="2" y="2" width="36" height="36" rx="4" fill="#ac3529" stroke="#faf8f2" stroke-width="3" stroke-dasharray="3 3"/><path fill="#fff7dd" d="M20 6L12 17H16L9 25H13L7 30H33L27 25H31L24 17H28Z"/><path stroke="#fff7dd" stroke-width="3" d="M20 29v5"/></svg>冬日邮局<small>WINTER POST</small></b><button id="preview"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 10Q10 -3 19 10Q10 23 1 10Z"/><circle cx="10" cy="10" r="3"/></svg>预览贺卡</button></header>
+<body><header><button type="button" id="goTree" aria-label="返回圣诞树"><b><svg width="39" height="39" viewBox="0 0 40 40"><rect x="2" y="2" width="36" height="36" rx="4" fill="#ac3529" stroke="#faf8f2" stroke-width="3" stroke-dasharray="3 3"/><path fill="#fff7dd" d="M20 6L12 17H16L9 25H13L7 30H33L27 25H31L24 17H28Z"/><path stroke="#fff7dd" stroke-width="3" d="M20 29v5"/></svg>冬日邮局<small>WINTER POST</small></b><span class="returnLabel">← 回到树下</span></button><button id="preview"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 10Q10 -3 19 10Q10 23 1 10Z"/><circle cx="10" cy="10" r="3"/></svg>预览贺卡</button></header>
 <main><section class="stage"><div class="card" id="card" tabindex="0" role="button" aria-label="开合贺卡"></div><div class="desktopTools"><div class="postmark"><div class="postBrand">冬日邮局 <span>WINTER POST</span></div><h2 id="postName"></h2><p id="postLine"></p></div><div class="scrub" id="scrub" hidden>合上<input id="progress" aria-label="展开进度" type="range" min="0" max="1000" value="0">展开</div><div class="hint"><button style="margin:0;padding:0;border:0" id="tip"></button><button id="again">↻ 重播</button></div><div class="soundbar"><button id="music" type="button" aria-pressed="false">▷ 播放音乐</button><button id="effects" type="button" aria-pressed="true">音效 开</button></div><button id="back">← 返回编辑</button></div></section>
 <aside><div class="tag">✦ CARD COLLECTION</div><h1>制作贺卡</h1><div id="filters" role="group" aria-label="贺卡分类"></div><div class="themes" id="themes"></div>
 <div class="fields"><label><span id="whoLabel">收件人</span><input id="who" maxlength="12" value="亲爱的你"></label><label>署名<input id="fromName" maxlength="12" value="想念你的朋友"></label></div>
 <div id="ageRow" hidden><label for="age">年龄</label><input id="age" type="number" min="1" max="120" inputmode="numeric" value="25"><small id="ageHint"></small></div><label><div class="row">祝福语<span class="muted" id="count"></span></div><textarea id="msg" maxlength="64" rows="2">愿你在落雪的日子里，有热茶暖手，有人惦念。圣诞快乐，岁岁平安！</textarea></label>
 <div id="albumFields" hidden><label>相册照片与背面祝福</label></div><div id="single"><div class="row"><span class="label">添加照片 <span class="muted">（选填）</span></span><button id="removePhoto" hidden>移除照片</button></div>
-<label class="upload" id="upload" for="file">＋　点击上传照片</label><input type="file" accept="image/*" id="file" style="display:none"><div id="cutUI" hidden style="margin:12px 0 0;font-size:13px"><div class="row"><span id="cutLabel" role="status"></span><button id="cutSwitch" style="color:#a23328;text-decoration:underline"></button></div></div></div><button class="primary" id="share">生成分享链接</button>
+<label class="upload" id="upload" for="file">＋　点击上传照片</label><input type="file" accept="image/*" id="file" style="display:none"><div id="cutUI" hidden style="margin:12px 0 0;font-size:13px"><div class="row"><span id="cutLabel" role="status"></span><button id="cutSwitch" style="color:#a23328;text-decoration:underline"></button></div></div></div><label id="wrapRow"><input type="checkbox" id="wrap">分享或下载时，先从树下拆礼物</label>
+<div class="sendOptions"><button class="primary" id="place">放到树下</button><button class="primary" id="share">生成分享链接</button></div>
+<p class="storeNote">树下的礼盒仅保存在此浏览器。勾选上方选项，可寄出拆礼物版。</p>
 <div id="privacy">持链接可查看照片和祝福。每次生成都会保存独立副本。</div>
 <div id="linkBox" hidden><div class="row"><input aria-label="分享链接" id="link" readonly><button id="copy">复制链接</button></div>
 <a id="visit" target="_blank" rel="noopener">打开已保存的贺卡 ↗</a></div>
 <div role="status" id="feedback"></div>
 <style>#privacy,#feedback,#visit{display:block;margin-top:8px;font-size:12px;line-height:1.55;color:#506359}#feedback{color:#992818}#linkBox{margin-top:10px}#link{min-width:0;flex:1;margin:0}#copy{background:#254b40;color:white;padding:11px;border-radius:9px;margin-left:6px}#save{margin-top:6px;background:none;color:#285546;padding:6px;font-size:13px}.sent #linkBox{display:none}</style><button class="primary" id="save">↓　下载动态贺卡</button>
 </aside></main><footer>✦　 WINTER POST　 ·　 WITH LOVE　 ✦</footer>
-<script id="data" type="application/json">null</script><script src="docs/assets/sky.js"></script><script>
+<dialog id="giftList" aria-label="树下的礼物"><button class="starClose" aria-label="关闭礼物列表" onclick="this.closest('dialog').close()">×</button><h2>树下的礼物</h2><div class="parcels"></div><p class="storageHint"></p></dialog>
+<dialog id="openGift" aria-label="拆开礼物"><div class="giftBar"><button type="button" onclick="this.closest('dialog').close()">← 返回圣诞树</button><b id="giftTitle"></b><button type="button" id="giftDownload" hidden>下载礼盒</button><button type="button" id="giftShare" hidden>分享礼盒</button></div><input id="giftResult" aria-label="礼盒链接" readonly hidden></dialog>
+<script id="data" type="application/json">null</script><script src="docs/assets/home.js"></script><script src="docs/assets/sky.js"></script><script>
 const $=id=>document.getElementById(id),c=$('card'),names=['雪夜来信','星光圣诞树','姜饼相册','小熊礼盒','立体生日','星愿连线','繁花星窗','星夜相簿','跨年画星','手绘圣诞树','雪中礼物','生日吹蜡烛','星河圣诞树'],sent=JSON.parse($('data').textContent)
 const skyState={tone:sent?.tone??0,wish:sent?.wish||''}
 let t=sent?.t??12,photo=sent?.photo||'',seed
@@ -496,6 +600,7 @@ function clearLink(){version++;$('linkBox').hidden=true;$('feedback').textConten
 function cutUI(){
  let active=t===4&&!!photo&&!sent
  $('cutUI').hidden=!active;$('save').disabled=!!(active&&autoCut&&pending)
+ $('place').disabled=winter.isPlacing()||$('save').disabled
  $('share').disabled=saving||$('save').disabled
  $('cutLabel').textContent=!autoCut?'已使用原图':pending?'正在本机抠图…':cut?'已抠图 · 人物纸片':failed?'未识别到主体，已保留原图':'准备抠图'
  $('cutSwitch').textContent=autoCut?(failed?'重试':'使用原图'):'自动抠图'
@@ -512,6 +617,7 @@ async function prepare(){
 $('cutSwitch').onclick=()=>{clearLink();autoCut=failed||!autoCut;failed=false;show();if(!pending)play(1)}
 
 const initial='<!doctype html>'+document.documentElement.outerHTML
+const winter=createWinterHome()
 // 简谱每项为音级、拍数、可选低音。0 表示休止，8 起为高八度。
 const birthdaySong=[
  [5,.75],[5,.25],[6,1,1],[5,1],[8,1],[7,2,5],
@@ -1179,7 +1285,7 @@ if(sent)$(key).value=sent[key]
 $(key).oninput=()=>{clearLink();sync();if(t!==1)toggle(true)}
 }
 function full(on){document.body.classList.toggle('full',on);show();scrollTo(0,0)}
-if(sent){document.body.className='sent';full(true)}
+if(sent){document.body.className='sent';if(sent.wrapped)winter.boot();else full(true)}
 else{
 
  const order=[12,3,4,2,11,8,9,10,5,6,7,0,1]
@@ -1205,13 +1311,13 @@ else{
   }
   $('filters').append(b)
  }
-$('preview').onclick=()=>full(true);$('back').onclick=()=>full(false);document.onkeydown=e=>{if(e.key==='Escape')full(false)}
+$('preview').onclick=()=>full(true);$('back').onclick=()=>full(false);document.onkeydown=e=>{if(e.key==='Escape'&&!winter.on&&document.body.classList.contains('full'))full(false)}
 $('file').onchange=async e=>{
 let f=e.target.files[0];if(!f)return
 try{let img=await createImageBitmap(f),cv=document.createElement('canvas'),scale=Math.min(1,1200/Math.max(img.width,img.height))
 cv.width=img.width*scale;cv.height=img.height*scale;cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);clearLink();ticket++;pending=failed=false;autoCut=true;cut='';raw=cv;photo=cv.toDataURL('image/jpeg',.89);img.close();show(t!==4)}catch{alert('无法读取，请换用 JPG 或 PNG 照片')}e.target.value=''}
 $('removePhoto').onclick=()=>{clearLink();ticket++;pending=failed=false;cut=photo='';raw=null;show(true)}
-function payload(){return {t,...(t===12?skyState:{}),...(isBirthday(t)?{age:years()}:{}),...(t===11?{date:bdayDate}:{}),...(t===2?{photos,backs}:{}),...(pen[t]?{ink:pen[t]}:{}),cut:!!(t===4&&autoCut&&cut),photo:t===2?'':t===4&&autoCut&&cut?cut:photo,who:$('who').value,msg:$('msg').value,fromName:$('fromName').value}}
+function payload(){return {t,...($('wrap').checked?{wrapped:true}:{}),...(t===12?skyState:{}),...(isBirthday(t)?{age:years()}:{}),...(t===11?{date:bdayDate}:{}),...(t===2?{photos,backs}:{}),...(pen[t]?{ink:pen[t]}:{}),cut:!!(t===4&&autoCut&&cut),photo:t===2?'':t===4&&autoCut&&cut?cut:photo,who:$('who').value,msg:$('msg').value,fromName:$('fromName').value}}
 
 
 $('link').onclick=()=>$('link').select()
@@ -1223,21 +1329,23 @@ $('share').onclick=async()=>{
  if(!validAlbum())return;let current=version
  saving=true;cutUI();$('share').textContent='正在保存…';$('feedback').textContent=''
  try{
-  const r=await fetch('/api/cards',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload())})
-  const data=await r.json()
-  if(!r.ok||!data.code)throw Error(data.error||'暂时无法保存')
+  const url=await winter.link(payload())
   if(current!==version){$('feedback').textContent='内容已变化，请重新生成链接';return}
-  $('link').value=$('visit').href=location.origin+'/'+data.code
+  $('link').value=$('visit').href=url
   $('linkBox').hidden=false
   $('share').textContent='再生成一个链接'
  }catch(e){$('feedback').textContent='保存失败，请重试。'+(e.message.includes('照片')?e.message:'')}
  finally{saving=false;cutUI();if($('linkBox').hidden)$('share').textContent='生成分享链接'}
 }
-$('save').onclick=()=>{
-if(!validAlbum())return;let data=JSON.stringify(payload()).replaceAll('<','\\u003c')
-let html=initial.replace('application/json">null',()=>'application/json">'+data)
-let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));a.download=names[t]+'.html';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+winter.link=async card=>{
+ const r=await fetch('/api/cards',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(card)})
+ const data=await r.json()
+ if(!r.ok||!data.code)throw Error(data.error||'暂时无法保存')
+ return location.origin+'/'+data.code
+}
+$('save').onclick=()=>{if(validAlbum())winter.download(payload())}
+$('place').onclick=()=>winter.place(payload())
 if(t===12)$('msg').value=defaults[12]
-show()}
+winter.boot()}
 window.onresize=sync
 </script></body></html>
