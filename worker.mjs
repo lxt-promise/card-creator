@@ -1,4 +1,5 @@
 const page=__PAGE__
+const pagesOrigin='https://lxt-promise.github.io'
 const headers={'Cache-Control':'private, no-store','X-Robots-Tag':'noindex, nofollow','Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff'}
 const html=(s,status=200)=>new Response(s,{status,headers:{...headers,'Content-Type':'text/html; charset=utf-8'}})
 const json=(s,status)=>Response.json(s,{status,headers})
@@ -12,17 +13,32 @@ function validate(d){
  if(d.age!==undefined&&(![4,11].includes(d.t)||!Number.isInteger(d.age)||d.age<1||d.age>120))return false
  if(d.date!==undefined&&(d.t!==11||typeof d.date!=='string'||!/^\d{4}\.\d{2}\.\d{2}$/.test(d.date)))return false
  if(d.photos!==undefined||d.backs!==undefined){
-  if(d.t!==2||!Array.isArray(d.photos)||d.photos.length!==3||!d.photos.every(x=>typeof x==='string'&&(!x||/^data:image\/(jpeg|png);base64,[A-Za-z0-9+/]+=*$/.test(x))))return false
+  if(d.t!==2||!Array.isArray(d.photos)||d.photos.length!==3||!d.photos.every(x=>typeof x==='string'&&(!x||/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/.test(x))))return false
   if(!Array.isArray(d.backs)||d.backs.length!==3||!d.backs.every(x=>typeof x==='string'&&x.trim()&&x.length<=28)||new Set(d.backs.map(x=>x.trim())).size!==3)return false
  }
  if(d.ink!==undefined&&(![8,9].includes(d.t)||!Array.isArray(d.ink)||d.ink.length>750||!d.ink.every(p=>Array.isArray(p)&&p.length===3&&p.every((x,i)=>Number.isInteger(x)&&x>=0&&x<=[600,750,1][i]))))return false
- return typeof d.photo==='string'&&(!d.photo||/^data:image\/(jpeg|png);base64,[A-Za-z0-9+/]+=*$/.test(d.photo))
+ return typeof d.photo==='string'&&(!d.photo||/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/.test(d.photo))
 }
 async function handle(req,env){
  const url=new URL(req.url),path=url.pathname
+ const read=path.match(/^\/api\/cards\/([a-zA-Z0-9_-]{10})$/)
+ if(path==='/api/cards'||read){
+  const origin=req.headers.get('Origin')
+  if(origin&&origin!==url.origin&&origin!==pagesOrigin)return json({error:'请在冬日邮局创建或打开贺卡'},403)
+  const method=read?'GET':'POST'
+  if(req.method==='OPTIONS'){
+   if(req.headers.get('Access-Control-Request-Method')!==method)return json({error:'不支持该操作'},405)
+   return new Response(null,{status:204,headers:{'Access-Control-Allow-Methods':method,'Access-Control-Allow-Headers':'Content-Type','Access-Control-Max-Age':'600'}})
+  }
+  if(req.method!==method)return json({error:'不支持该操作'},405)
+  if(read){
+   const stored=await env.BUCKET.get(key(read[1]))
+   if(!stored)return json({error:'没有找到这张贺卡'},404)
+   return new Response(await stored.text(),{headers:{...headers,'Content-Type':'application/json; charset=utf-8'}})
+  }
+ }
  if(path.startsWith('/assets/')&&env.ASSETS)return env.ASSETS.fetch(req)
  if(req.method==='POST'&&path==='/api/cards'){
-  if(req.headers.get('Origin')&&req.headers.get('Origin')!==url.origin)return json({error:'请在本站创建贺卡'},403)
   if(!req.headers.get('Content-Type')?.startsWith('application/json'))return json({error:'格式错误'},415)
   const limit=8000000
   if(+req.headers.get('Content-Length')>limit)return json({error:'照片过大，请换一张较小的照片'},413)
@@ -55,5 +71,14 @@ async function handle(req,env){
  return html('<meta charset=utf-8><meta name="viewport" content="width=device-width"><body style="background:#faf8f2;text-align:center;padding:20vh 12px;color:#263e34"><h2>没有找到这张贺卡</h2>请确认链接是否完整。<p><a href="/">去冬日邮局制作贺卡</a>',404)
 }
 export default {async fetch(req,env){
- try{return await handle(req,env)}catch{return req.method==='POST'?json({error:'暂时无法保存，请稍后重试'},503):html('<meta charset=utf-8>暂时无法打开贺卡，请稍后刷新。',503)}
+ let response
+ const api=new URL(req.url).pathname.startsWith('/api/cards')
+ try{response=await handle(req,env)}catch{
+  response=api?json({error:'服务暂时不可用，请稍后重试'},503):html('<meta charset=utf-8>暂时无法打开贺卡，请稍后刷新。',503)
+ }
+ if(api){
+  response.headers.set('Vary','Origin')
+  if(req.headers.get('Origin')===pagesOrigin)response.headers.set('Access-Control-Allow-Origin',pagesOrigin)
+ }
+ return response
 }}

@@ -302,6 +302,17 @@ body.atTree.full #back{display:none}
 #wrapRow{display:flex;align-items:center;gap:6px;font-size:13px;margin:12px 0 0;color:#3a524b;font-weight:400;cursor:pointer}
 #wrap{margin:0;accent-color:#215141;width:16px;height:16px}
 .storeNote{font-size:12px;color:#687468;margin:7px 0 0}
+#htmlFile,[hidden]#importSend,[hidden]#importCard,[hidden]#share,[hidden]#privacy{display:none!important}
+#importCard{width:100%;color:#285546;font-size:13px;text-decoration:underline;text-underline-offset:3px;padding:7px 0}
+#importDialog{color:#243f37;background:#fffcf1;border:1px solid #eee3cd;border-radius:18px;width:min(92vw,430px);padding:24px;overflow-wrap:anywhere}
+#importDialog::backdrop{background:#09242099;backdrop-filter:blur(5px)}
+#importDialog h2{font:600 23px SimSun,serif;color:#9d3028;margin:5px 0 22px}
+#importText{white-space:pre-line;max-height:22vh;overflow:auto}
+#importNote,#importStatus,.linkTools{font-size:13px;line-height:1.6}
+#importNote{color:#5f685e;margin-bottom:0}#importStatus{color:#9d3028;margin-bottom:0}
+#importUrl{min-width:0;margin:0;flex:1}#importCopy{background:#254b40;color:white;border-radius:8px;padding:11px;margin-left:6px}
+.linkTools{display:flex;align-items:baseline;justify-content:space-between;gap:6px;color:#295844}
+.linkTools a,#switchLink,#importSwitch{padding:7px 0;text-underline-offset:3px;text-decoration:underline}
 #giftList,#openGift{border:0;padding:0}
 #giftList::backdrop,#openGift::backdrop{background:#03091cd1;backdrop-filter:blur(7px)}
 #giftList{width:min(92vw,425px);padding:28px 24px;color:#382a23;border-radius:20px;background:#fffaed}
@@ -342,7 +353,7 @@ body.atTree.full #back{display:none}
  .atTree .wideSky .starPanel{bottom:6%}.giftHint{display:none}
 }
 @media(prefers-reduced-motion:reduce){.giftPlinth,.treeBox:first-child:after,.treeBox.untying,.treeBox.untying:before,.treeBox.untying .giftLid,#openGift[open]{animation:none}}
-#share,#privacy,#linkBox{display:none!important}#save{background:#ae3328;color:white;padding:14px}</style>
+</style>
 <body><header><button type="button" id="goTree" aria-label="返回圣诞树"><b><svg width="39" height="39" viewBox="0 0 40 40"><rect x="2" y="2" width="36" height="36" rx="4" fill="#ac3529" stroke="#faf8f2" stroke-width="3" stroke-dasharray="3 3"/><path fill="#fff7dd" d="M20 6L12 17H16L9 25H13L7 30H33L27 25H31L24 17H28Z"/><path stroke="#fff7dd" stroke-width="3" d="M20 29v5"/></svg>冬日邮局<small>WINTER POST</small></b><span class="returnLabel">← 回到树下</span></button><button id="preview"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 10Q10 -3 19 10Q10 23 1 10Z"/><circle cx="10" cy="10" r="3"/></svg>预览贺卡</button></header>
 <main><section class="stage"><div class="card" id="card" tabindex="0" role="button" aria-label="开合贺卡"></div><div class="desktopTools"><div class="postmark"><div class="postBrand">冬日邮局 <span>WINTER POST</span></div><h2 id="postName"></h2><p id="postLine"></p></div><div class="scrub" id="scrub" hidden>合上<input id="progress" aria-label="展开进度" type="range" min="0" max="1000" value="0">展开</div><div class="hint"><button style="margin:0;padding:0;border:0" id="tip"></button><button id="again">↻ 重播</button></div><div class="soundbar"><button id="music" type="button" aria-pressed="false">▷ 播放音乐</button><button id="effects" type="button" aria-pressed="true">音效 开</button></div><button id="back">← 返回编辑</button></div></section>
 <aside><div class="tag">✦ CARD COLLECTION</div><h1>制作贺卡</h1><div id="filters" role="group" aria-label="贺卡分类"></div><div class="themes" id="themes"></div>
@@ -352,15 +363,128 @@ body.atTree.full #back{display:none}
 <label class="upload" id="upload" for="file">＋　点击上传照片</label><input type="file" accept="image/*" id="file" style="display:none"><div id="cutUI" hidden style="margin:12px 0 0;font-size:13px"><div class="row"><span id="cutLabel" role="status"></span><button id="cutSwitch" style="color:#a23328;text-decoration:underline"></button></div></div></div><label id="wrapRow"><input type="checkbox" id="wrap">分享或下载时，先从树下拆礼物</label>
 <div class="sendOptions"><button class="primary" id="place">放到树下</button><button class="primary" id="share">生成分享链接</button></div>
 <p class="storeNote">树下的礼盒仅保存在此浏览器。勾选上方选项，可寄出拆礼物版。</p>
-<div id="privacy">持链接可查看照片和祝福。每次生成都会保存独立副本。</div>
+<div id="privacy">生成链接会把贺卡保存到冬日邮局。持链接可查看照片和祝福。</div>
 <div id="linkBox" hidden><div class="row"><input aria-label="分享链接" id="link" readonly><button id="copy">复制链接</button></div>
-<a id="visit" target="_blank" rel="noopener">打开已保存的贺卡 ↗</a></div>
+<div class="linkTools"><a id="visit" target="_blank" rel="noopener noreferrer">打开贺卡 ↗</a><button id="switchLink" type="button">切换链接</button></div></div>
 <div role="status" id="feedback"></div>
 <style>#privacy,#feedback,#visit{display:block;margin-top:8px;font-size:12px;line-height:1.55;color:#506359}#feedback{color:#992818}#linkBox{margin-top:10px}#link{min-width:0;flex:1;margin:0}#copy{background:#254b40;color:white;padding:11px;border-radius:9px;margin-left:6px}#save{margin-top:6px;background:none;color:#285546;padding:6px;font-size:13px}.sent #linkBox{display:none}</style><button class="primary" id="save">↓　下载动态贺卡（HTML）</button>
+<button type="button" id="importCard">已有贺卡 HTML？转为分享链接</button>
+<input type="file" accept=".html,.htm,text/html" id="htmlFile" hidden>
+<dialog id="importDialog" aria-labelledby="importTitle">
+ <button class="starClose" type="button" id="importClose" aria-label="关闭">×</button>
+ <h2 id="importTitle">把贺卡变成链接</h2>
+ <strong id="importDetails"></strong><p id="importText"></p>
+ <p id="importNote">只提取这张贺卡的数据。点击生成后，照片和祝福会保存到冬日邮局，持链接的人都能查看。</p>
+ <button class="primary" id="importSend" type="button">生成分享链接</button>
+ <p id="importStatus" role="status"></p>
+ <div id="importResult" hidden>
+  <div class="row"><input id="importUrl" readonly aria-label="已有贺卡的分享链接"><button id="importCopy" type="button">复制链接</button></div>
+  <div class="linkTools"><a id="importVisit" target="_blank" rel="noopener noreferrer">打开贺卡 ↗</a><button id="importSwitch" type="button">切换链接</button></div>
+ </div>
+</dialog>
 </aside></main><footer>✦　 WINTER POST　 ·　 WITH LOVE　 ✦</footer>
 <dialog id="giftList" aria-label="树下的礼物"><button class="starClose" aria-label="关闭礼物列表" onclick="this.closest('dialog').close()">×</button><h2>树下的礼物</h2><div class="parcels"></div><p class="storageHint"></p></dialog>
 <dialog id="openGift" aria-label="拆开礼物"><div class="giftBar"><button type="button" onclick="this.closest('dialog').close()">← 返回圣诞树</button><b id="giftTitle"></b><button type="button" id="giftDownload" hidden>下载礼盒</button><button type="button" id="giftShare" hidden>分享礼盒</button></div><input id="giftResult" aria-label="礼盒链接" readonly hidden></dialog>
-<script id="data" type="application/json">null</script><script type="text/javascript">// The personal tree lives on this device. A wrapped delivery carries only one snapshot.
+<script id="data" type="application/json">null</script><script>
+function validate(d){
+ if(!d||!Number.isInteger(d.t)||d.t<0||d.t>12||typeof d.cut!=='boolean')return false
+ for(let [k,n] of [['who',12],['msg',64],['fromName',12]])if(typeof d[k]!=='string'||d[k].length>n)return false
+ if(d.wrapped!==undefined&&typeof d.wrapped!=='boolean')return false
+ if(d.tone!==undefined&&(d.t!==12||!Number.isInteger(d.tone)||d.tone<0||d.tone>3))return false
+ if(d.wish!==undefined&&(d.t!==12||typeof d.wish!=='string'||d.wish.length>24))return false
+ if(d.age!==undefined&&(![4,11].includes(d.t)||!Number.isInteger(d.age)||d.age<1||d.age>120))return false
+ if(d.date!==undefined&&(d.t!==11||typeof d.date!=='string'||!/^\d{4}\.\d{2}\.\d{2}$/.test(d.date)))return false
+ if(d.photos!==undefined||d.backs!==undefined){
+  if(d.t!==2||!Array.isArray(d.photos)||d.photos.length!==3||!d.photos.every(x=>typeof x==='string'&&(!x||/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/.test(x))))return false
+  if(!Array.isArray(d.backs)||d.backs.length!==3||!d.backs.every(x=>typeof x==='string'&&x.trim()&&x.length<=28)||new Set(d.backs.map(x=>x.trim())).size!==3)return false
+ }
+ if(d.ink!==undefined&&(![8,9].includes(d.t)||!Array.isArray(d.ink)||d.ink.length>750||!d.ink.every(p=>Array.isArray(p)&&p.length===3&&p.every((x,i)=>Number.isInteger(x)&&x>=0&&x<=[600,750,1][i]))))return false
+ return typeof d.photo==='string'&&(!d.photo||/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/.test(d.photo))
+}
+
+// Injected only into the static Pages build. Image bytes are already Base64.
+const hashPrefix='#card1.',maxFragment=480000
+
+const fromUrl=s=>s.replaceAll('-','+').replaceAll('_','/')
+function unpackCard(hash){
+ if(hash.length>maxFragment||!hash.endsWith('.end'))throw Error()
+ const [meta,...images]=hash.slice(hashPrefix.length,-4).split('.')
+ const bytes=Uint8Array.from(atob(fromUrl(meta)),c=>c.charCodeAt(0))
+ const d=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes))
+ const restore=v=>{
+  if(!v)return v
+  if(!/^data:image\/(png|webp|jpeg);base64$/.test(v))throw Error()
+  const body=fromUrl(images.shift())
+  if(!/^[A-Za-z0-9+/]+$/.test(body)||body.length%4===1)throw Error()
+  return v+','+body+'='.repeat((4-body.length%4)%4)
+ }
+ d.photo=restore(d.photo)
+ if(d.photos)d.photos=d.photos.map(restore)
+ if(images.length||!validate(d))throw Error()
+ return d
+}
+function readSharedCard(){
+ const embedded=JSON.parse(document.getElementById('data').textContent)
+ if(embedded||!location.hash.startsWith('#card'))return embedded
+ try{
+  if(!location.hash.startsWith(hashPrefix))throw Error()
+  return unpackCard(location.hash)
+ }catch{
+  const notice=document.createElement('p')
+  notice.setAttribute('role','alert')
+  notice.style.cssText='padding:16px;background:#fff0de;text-align:center;color:#98382a'
+  notice.textContent='贺卡链接不完整或已损坏，请复制完整链接，或请对方发送下载的 HTML 文件。'
+  document.body.prepend(notice)
+  return null
+ }
+}
+window.addEventListener('hashchange',()=>location.reload())
+
+// Load only a validated card record. Downloaded cards and earlier links work offline.
+async function startPages(launch){
+ const raw=document.getElementById('data')
+ const code=new URLSearchParams(location.search).get('c')
+ if(raw.textContent.trim()!=='null'||code===null){launch();return}
+ const service='https://xmaspost.atomicburl3.chatgpt.site'
+ const valid=/^[a-zA-Z0-9_-]{10}$/.test(code)
+ const panel=document.createElement('dialog')
+ panel.style.cssText='position:fixed;inset:0;max-width:none;max-height:none;width:100%;height:100%;margin:0;border:none;background:radial-gradient(ellipse at 50% 68%,#402445,#141732 55%,#090e25);color:#fff1d0;display:grid;place-content:center;text-align:center;gap:18px;padding:22px'
+ panel.innerHTML='<div style="font:22px Georgia;letter-spacing:4px;color:#ffdc96">✧ WINTER POST ✧</div><p role="status" style="line-height:1.75;margin:0">正在取出你的贺卡…</p>'
+ document.body.append(panel)
+ panel.oncancel=e=>e.preventDefault()
+ panel.showModal()
+ const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),20000)
+ let missing=false
+ try{
+  if(!valid)throw Error()
+  const res=await fetch(service+'/api/cards/'+code,{credentials:'omit',referrerPolicy:'no-referrer',signal:ctrl.signal})
+  missing=res.status===404
+  if(!res.ok)throw Error()
+  const card=await res.json()
+  if(!validate(card))throw Error()
+  raw.textContent=JSON.stringify(card).replaceAll('<','\\u003c')
+ }catch{
+  panel.querySelector('p').textContent=!valid?'链接不完整，请向寄件人确认。':missing?'没有找到这张贺卡，请确认链接。':'暂时无法连接冬日邮局，请检查网络后重试。'
+  const link=(href,label)=>{
+   const a=document.createElement('a')
+   a.style.cssText='color:#ffe1a6;text-underline-offset:4px'
+   a.href=href;a.textContent=label;a.referrerPolicy='no-referrer'
+   panel.append(a)
+  }
+  if(valid&&!missing){
+   link(location.href,'重新加载')
+   panel.lastElementChild.onclick=e=>{e.preventDefault();location.reload()}
+   link(service+'/'+code,'从原站打开这张贺卡')
+  }
+  link('./','回到冬日邮局')
+  return
+ }finally{clearTimeout(timer)}
+ panel.close();panel.remove()
+ launch()
+}
+
+function launchCard(){
+// The personal tree lives on this device. A wrapped delivery carries only one snapshot.
 function createWinterHome(){
  const state={on:false,sky:{tone:0,wish:''},rows:[],busy:false,link:null}
  const sample={t:3,who:'亲爱的你',msg:'愿你打开每一份礼物时，都能想起一个惦记你的人。圣诞快乐！',fromName:'冬日邮局',photo:'',cut:false}
@@ -589,7 +713,8 @@ function createWinterHome(){
  }
  return state
 }
-</script><script type="text/javascript">// Interactive celestial card. World units are relative to the height of the tree.
+
+// Interactive celestial card. World units are relative to the height of the tree.
 function openStarlight(){
  const home=winter.on,details=home?winter.sky:skyState
  const fullscreen=document.body.classList.contains('full')
@@ -1059,59 +1184,6 @@ function openStarlight(){
    D.removeEventListener('visibilitychange',start);window.removeEventListener('resize',fit);delete c.skySync
  }
 }
-</script><script>
-function validate(d){
- if(!d||!Number.isInteger(d.t)||d.t<0||d.t>12||typeof d.cut!=='boolean')return false
- for(let [k,n] of [['who',12],['msg',64],['fromName',12]])if(typeof d[k]!=='string'||d[k].length>n)return false
- if(d.wrapped!==undefined&&typeof d.wrapped!=='boolean')return false
- if(d.tone!==undefined&&(d.t!==12||!Number.isInteger(d.tone)||d.tone<0||d.tone>3))return false
- if(d.wish!==undefined&&(d.t!==12||typeof d.wish!=='string'||d.wish.length>24))return false
- if(d.age!==undefined&&(![4,11].includes(d.t)||!Number.isInteger(d.age)||d.age<1||d.age>120))return false
- if(d.date!==undefined&&(d.t!==11||typeof d.date!=='string'||!/^\d{4}\.\d{2}\.\d{2}$/.test(d.date)))return false
- if(d.photos!==undefined||d.backs!==undefined){
-  if(d.t!==2||!Array.isArray(d.photos)||d.photos.length!==3||!d.photos.every(x=>typeof x==='string'&&(!x||/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/.test(x))))return false
-  if(!Array.isArray(d.backs)||d.backs.length!==3||!d.backs.every(x=>typeof x==='string'&&x.trim()&&x.length<=28)||new Set(d.backs.map(x=>x.trim())).size!==3)return false
- }
- if(d.ink!==undefined&&(![8,9].includes(d.t)||!Array.isArray(d.ink)||d.ink.length>750||!d.ink.every(p=>Array.isArray(p)&&p.length===3&&p.every((x,i)=>Number.isInteger(x)&&x>=0&&x<=[600,750,1][i]))))return false
- return typeof d.photo==='string'&&(!d.photo||/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/.test(d.photo))
-}
-// Injected only into the static Pages build. Image bytes are already Base64.
-const hashPrefix='#card1.',maxFragment=480000
-
-const fromUrl=s=>s.replaceAll('-','+').replaceAll('_','/')
-function unpackCard(hash){
- if(hash.length>maxFragment||!hash.endsWith('.end'))throw Error()
- const [meta,...images]=hash.slice(hashPrefix.length,-4).split('.')
- const bytes=Uint8Array.from(atob(fromUrl(meta)),c=>c.charCodeAt(0))
- const d=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes))
- const restore=v=>{
-  if(!v)return v
-  if(!/^data:image\/(png|webp|jpeg);base64$/.test(v))throw Error()
-  const body=fromUrl(images.shift())
-  if(!/^[A-Za-z0-9+/]+$/.test(body)||body.length%4===1)throw Error()
-  return v+','+body+'='.repeat((4-body.length%4)%4)
- }
- d.photo=restore(d.photo)
- if(d.photos)d.photos=d.photos.map(restore)
- if(images.length||!validate(d))throw Error()
- return d
-}
-function readSharedCard(){
- const embedded=JSON.parse(document.getElementById('data').textContent)
- if(embedded||!location.hash.startsWith('#card'))return embedded
- try{
-  if(!location.hash.startsWith(hashPrefix))throw Error()
-  return unpackCard(location.hash)
- }catch{
-  const notice=document.createElement('p')
-  notice.setAttribute('role','alert')
-  notice.style.cssText='padding:16px;background:#fff0de;text-align:center;color:#98382a'
-  notice.textContent='贺卡链接不完整或已损坏，请复制完整链接，或请对方发送下载的 HTML 文件。'
-  document.body.prepend(notice)
-  return null
- }
-}
-window.addEventListener('hashchange',()=>location.reload())
 
 
 const $=id=>document.getElementById(id),c=$('card'),names=['雪夜来信','星光圣诞树','姜饼相册','小熊礼盒','立体生日','星愿连线','繁花星窗','星夜相簿','跨年画星','手绘圣诞树','雪中礼物','生日吹蜡烛','星河圣诞树'],sent=readSharedCard()
@@ -1440,11 +1512,11 @@ const soundtrack=(()=>{
  }
  // Only the landing tree uses the brighter mix. Keep cards and wrapped gifts unchanged.
  const onHomeTree=()=>t===12&&winter.on&&!sent
- const musicLevel=()=>onHomeTree() ? .33 : score[t]===birthdayTrack ? .39 : .26
+ const musicLevel=()=>onHomeTree() ? .46 : score[t]===birthdayTrack ? .39 : .26
  const effectLevel=.32
  function schedule(){
   if(!music||!engaged||mutedMic||document.hidden||playing!==t)return
-  const [,bpm,shift,timbre,notes]=score[t],step=60/(onHomeTree()?88:bpm)
+  const [,bpm,shift,timbre,notes]=score[t],step=60/(onHomeTree()?96:bpm)
   const note=n=>60+shift+scale[n]
   if(next<ac.currentTime)next=ac.currentTime+.025
   while(next<ac.currentTime+.16){
@@ -2075,14 +2147,119 @@ $('removePhoto').onclick=()=>{clearLink();ticket++;pending=failed=false;cut=phot
 function payload(){return {t,...($('wrap').checked?{wrapped:true}:{}),...(t===12?skyState:{}),...(isBirthday(t)?{age:years()}:{}),...(t===11?{date:bdayDate}:{}),...(t===2?{photos,backs}:{}),...(pen[t]?{ink:pen[t]}:{}),cut:!!(t===4&&autoCut&&cut),photo:t===2?'':t===4&&autoCut&&cut?cut:photo,who:$('who').value,msg:$('msg').value,fromName:$('fromName').value}}
 
 
+const githubBase='https://lxt-promise.github.io/card-creator/'
+const serviceBase='https://xmaspost.atomicburl3.chatgpt.site'
+const fromPages=location.href.startsWith(githubBase)
+const localFile=location.protocol==='file:'
+const apiBase=fromPages?serviceBase:location.origin
+const address=(code,github)=>github?githubBase+'?c='+code:apiBase+'/'+code
+function displayLink(url,field,open,swap,feedback){
+ const code=url.slice(-10)
+ let github=url.startsWith(githubBase)
+ function update(){
+  $(field).value=$(open).href=address(code,github)
+  $(swap).hidden=apiBase!==serviceBase
+  $(swap).textContent=github?'切换到原站链接':'切换到 GitHub 链接'
+ }
+ $(swap).onclick=()=>{github=!github;update();$(feedback).textContent='已切换，请复制当前链接'}
+ update()
+}
+async function copyAddress(field,feedback){
+ $(field).select()
+ try{await navigator.clipboard.writeText($(field).value);$(feedback).textContent='链接已复制'}
+ catch{$(feedback).textContent='请长按链接或按 Ctrl+C 复制'}
+}
 $('link').onclick=()=>$('link').select()
-$('copy').onclick=async()=>{
- $('link').select()
- try{await navigator.clipboard.writeText($('link').value);$('feedback').textContent='链接已复制'}catch{$('feedback').textContent='请长按链接或按 Ctrl+C 复制'}
+$('copy').onclick=()=>copyAddress('link','feedback')
+$('share').onclick=async()=>{
+ if(!validAlbum())return;let current=version
+ saving=true;cutUI();$('share').textContent='正在保存…';$('feedback').textContent=''
+ try{
+  const url=await winter.link(payload())
+  if(current!==version){$('feedback').textContent='内容已变化，请重新生成链接';return}
+  displayLink(url,'link','visit','switchLink','feedback')
+  $('linkBox').hidden=false
+  $('share').textContent='再生成一个链接'
+  $('linkBox').scrollIntoView({block:'nearest'})
+ }catch(e){$('feedback').textContent=e.message}
+ finally{saving=false;cutUI();if($('linkBox').hidden)$('share').textContent='生成分享链接'}
+}
+if(localFile){
+ $('share').hidden=$('importCard').hidden=true
+ $('privacy').innerHTML='离线版可下载贺卡。需要链接时，<a href="'+githubBase+'" target="_blank" rel="noopener noreferrer">到在线制作页导入贺卡 HTML</a>。'
+}else{
+ winter.link=async card=>{
+  const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),30000)
+  try{
+   const r=await fetch(apiBase+'/api/cards',{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',headers:{'Content-Type':'application/json'},body:JSON.stringify(card),signal:ctrl.signal})
+   if(r.status===413)throw new Error('照片太大，请换一张较小的照片')
+   if(r.status===400)throw new Error('贺卡数据不完整，请检查照片和文字')
+   const data=await r.json()
+   if(!r.ok||typeof data.code!=='string'||!/^[A-Za-z0-9_-]{10}$/.test(data.code))throw Error()
+   return address(data.code,fromPages)
+  }catch(e){
+   if(e.message.startsWith('照片太大')||e.message.startsWith('贺卡数据'))throw e
+   throw new Error('暂时无法连接冬日邮局，请稍后重试。也可以先下载 HTML 保存。')
+  }finally{clearTimeout(timer)}
+ }
+ const dlg=$('importDialog')
+ let imported=null,importId=0
+ $('importCard').onclick=()=>$('htmlFile').click()
+ $('importClose').onclick=()=>dlg.close()
+ dlg.onclose=()=>{imported=null;importId++;$('importText').textContent='';$('importDetails').textContent='';$('importUrl').value='';$('importVisit').removeAttribute('href')}
+ $('importCopy').onclick=()=>copyAddress('importUrl','importStatus')
+ $('importUrl').onclick=()=>$('importUrl').select()
+ $('htmlFile').onchange=async e=>{
+  const file=e.target.files[0];e.target.value=''
+  if(!file)return
+  const id=++importId
+  imported=null
+  $('importStatus').textContent='正在本机读取…'
+  $('importSend').hidden=$('importResult').hidden=$('importNote').hidden=true
+  $('importSend').disabled=false
+  dlg.showModal()
+  try{
+   if(file.size>12000000)throw Error('large')
+   const raw=await file.text()
+   if(id!==importId)return
+   // Read just the fixed JSON element. Never parse or render the supplied HTML.
+   const match=raw.match(/<script\s+id=["']data["']\s+type=["']application\/json["']\s*>([^<]+)<\/script\s*>/i)
+   if(!match)throw Error()
+   const parsed=JSON.parse(match[1])
+   if(!parsed||typeof parsed!=='object')throw Error()
+   const card={cut:false,photo:''}
+   for(const key of ['t','who','fromName','msg','photo','cut','photos','backs','ink','age','date','tone','wish','wrapped']){
+    if(Object.prototype.hasOwnProperty.call(parsed,key))card[key]=parsed[key]
+   }
+   if(!validate(card))throw Error()
+   imported=card
+   const kind=card.t===4&&card.age==null?'立体圣诞':names[card.t]
+   $('importDetails').textContent=kind+(card.wrapped?' · 树下礼盒':'')+'　致 '+(card.who||'亲爱的你')
+   $('importText').textContent=card.msg
+   $('importStatus').textContent=''
+   $('importSend').hidden=$('importNote').hidden=false
+  }catch(err){if(id===importId)$('importStatus').textContent=err.message==='large'?'文件过大，请使用较小的贺卡文件。':'请选择从冬日邮局下载的单张贺卡 HTML。编辑器主页和其他网页无法转换。'}
+ }
+ $('importSend').onclick=async()=>{
+  if(!imported)return
+  const id=importId
+  $('importSend').disabled=true;$('importStatus').textContent='正在生成…'
+  try{
+   const url=await winter.link(imported)
+   if(id!==importId)return
+   displayLink(url,'importUrl','importVisit','importSwitch','importStatus')
+   $('importNote').hidden=$('importSend').hidden=true
+   $('importResult').hidden=false
+   $('importStatus').textContent='链接已生成，复制后即可分享'
+  }catch(err){if(id===importId){$('importStatus').textContent=err.message;$('importSend').disabled=false}}
+ }
 }
 $('save').onclick=()=>{if(validAlbum())winter.download(payload())}
 $('place').onclick=()=>winter.place(payload())
 if(t===12)$('msg').value=defaults[12]
 winter.boot()}
 window.onresize=sync
+
+}
+startPages(launchCard)
 </script></body></html>

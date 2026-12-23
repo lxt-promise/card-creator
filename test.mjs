@@ -27,7 +27,7 @@ const page=fs.readFileSync('docs/index.html','utf8')
 const script=page.split('<script>')[1].split('</script>')[0]
 new Function(script)
 const ctx=vm.createContext({TextEncoder,TextDecoder,atob,btoa,window:{addEventListener(){}}})
-vm.runInContext(script.slice(0,script.indexOf('const $=id=>')),ctx)
+vm.runInContext(script.slice(0,script.indexOf('function launchCard(){')),ctx)
 assert.ok(!script.includes('function packCard')&&!script.includes('localShare'))
 function legacyCard(d){
  const bytes=Buffer.from(JSON.stringify({...d,photo:'data:image/webp;base64'}))
@@ -42,3 +42,61 @@ for(const stored of db.values()){
  assert.throws(()=>ctx.unpackCard(legacyCard({...d,t:99})))
 }
 console.log('13 legacy links passed')
+
+const pages='https://lxt-promise.github.io'
+const fromPages=(path,opts={})=>worker.fetch(new Request('https://example.org/api/cards'+path,{...opts,headers:{Origin:pages,...opts.headers}}),env)
+const pre=await fromPages('',{method:'OPTIONS',headers:{'Access-Control-Request-Method':'POST'}})
+assert.equal(pre.status,204)
+assert.equal(pre.headers.get('Access-Control-Allow-Origin'),pages)
+assert.equal(pre.headers.get('Access-Control-Allow-Methods'),'POST')
+for(const [key,value] of db){
+ const id=key.split('/').pop().split('.')[0]
+ const result=await fromPages('/'+id)
+ assert.equal(result.headers.get('Access-Control-Allow-Origin'),pages)
+ assert.match(result.headers.get('Cache-Control'),/no-store/)
+ assert.deepEqual(await result.json(),JSON.parse(value))
+}
+const rejected=await fromPages('/zzzzzzzzzz',{headers:{Origin:'https://elsewhere.example'}})
+assert.equal(rejected.status,403)
+assert.equal(rejected.headers.has('Access-Control-Allow-Origin'),false)
+assert.equal((await fromPages('/zzzzzzzzzz')).status,404)
+assert.equal((await fromPages('/bad')).status,404)
+const sample={t:3,photo:'',msg:'平安',who:'你',fromName:'我',wrapped:true,cut:false}
+const created=await fromPages('',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(sample)})
+assert.equal(created.status,201)
+assert.equal(created.headers.get('Access-Control-Allow-Origin'),pages)
+assert.deepEqual(await(await fromPages('/'+(await created.json()).code)).json(),sample)
+console.log('Pages API and 13 round trips passed')
+
+const raw={textContent:'null'}
+let loads=0,launches=0
+const launch=()=>launches++
+const panel={style:{},showModal(){},close(){},remove(){},querySelector(){return{}},append(){},lastElementChild:{}}
+Object.assign(ctx,{AbortController,URLSearchParams,setTimeout,clearTimeout,
+ location:{search:'?c=abcdef1234',hash:''},
+ document:{getElementById:()=>raw,body:{append(){}},createElement:()=>({...panel})},
+ fetch:async u=>{
+  loads++
+  assert.equal(u,'https://xmaspost.atomicburl3.chatgpt.site/api/cards/abcdef1234')
+  return Response.json({...sample,msg:'</script>祝福'})
+ }
+})
+await ctx.startPages(launch)
+assert.equal(loads,1)
+assert.equal(launches,1)
+assert.ok(!raw.textContent.includes('<'))
+assert.equal(ctx.readSharedCard().msg,'</script>祝福')
+await ctx.startPages(launch)
+assert.equal(launches,2)
+assert.equal(loads,1)
+raw.textContent='null'
+ctx.location.search='?c=bad'
+await ctx.startPages(launch)
+assert.equal(loads,1)
+assert.equal(launches,2)
+ctx.location.search='?c=abcdef1234'
+ctx.fetch=async()=>Response.json({t:99})
+await ctx.startPages(launch)
+assert.equal(launches,2)
+assert.equal(raw.textContent,'null')
+console.log('Pages loading and offline fallback passed')

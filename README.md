@@ -2,7 +2,7 @@
 
 一个可在手机和桌面浏览器制作、分享和打开的互动电子贺卡网站。选模板，填写收件人、署名和祝福，按需添加照片、年龄或手绘笔迹。可以下载独立 HTML，也可以生成一条短链接。可直接打开贺卡，也可以让收件人先拆树下的礼盒。
 
-[GitHub Pages 制作与下载](https://lxt-promise.github.io/card-creator/) · [原站制作与短链接](https://xmaspost.atomicburl3.chatgpt.site/) · [小熊礼盒](https://xmaspost.atomicburl3.chatgpt.site/91nhF49h-7) · [树顶点灯](https://xmaspost.atomicburl3.chatgpt.site/q3eNF16JAq) · [立体生日](https://xmaspost.atomicburl3.chatgpt.site/RJtxWZ-mG9)
+[GitHub Pages 在线分享](https://lxt-promise.github.io/card-creator/) · [原站制作与短链接](https://xmaspost.atomicburl3.chatgpt.site/) · [小熊礼盒](https://xmaspost.atomicburl3.chatgpt.site/91nhF49h-7) · [树顶点灯](https://xmaspost.atomicburl3.chatgpt.site/q3eNF16JAq) · [立体生日](https://xmaspost.atomicburl3.chatgpt.site/RJtxWZ-mG9)
 
 ![星河圣诞树](docs/assets/night.jpg)
 
@@ -12,7 +12,7 @@
 
 - 点「制作贺卡」进入编辑器，选好模板，填入收件人和祝福。点「放到树下」保存一份副本，回到首页即可拆开。首页最多同时摆放四份礼物，在礼物列表可以打开或移除全部已保存的礼盒。
 - 个人礼物优先存入本浏览器的 IndexedDB。首页心愿及配色使用 localStorage。清除站点数据会移除本地记录。不同网址和浏览器之间不会自动同步。
-- 勾选「分享或下载时，先从树下拆礼物」，或在树下拆开自己的礼盒后下载，即可送出单独的礼盒。原站还可分享短链接。其他礼盒和首页心愿都会留在本机。
+- 勾选「分享或下载时，先从树下拆礼物」，或在树下拆开自己的礼盒后下载，即可送出单独的礼盒。也可以直接生成分享链接。其他礼盒和首页心愿都会留在本机。
 - 点「许愿」或长按星空，可以选用或修改六条常用心愿，也可以直接输入。挂上树后只展示纸条，点纸条查看、修改或摘下心愿。
 
 ## 模板与交互
@@ -76,7 +76,11 @@ flowchart LR
 
 ### GitHub Pages 分享方式
 
-制作后下载 HTML 文件发送给收件人。静态站已取消长链接生成，保留旧链接读取。需要短链接时请在原站制作。
+在 [GitHub Pages](https://lxt-promise.github.io/card-creator/) 点「制作贺卡」，填好内容后点「生成分享链接」，就能复制 `?c=十位短码` 形式的链接。勾选「先从树下拆礼物」可分享礼盒版。在编辑器或导入结果中，可切换同一张卡的原站链接和 GitHub 链接，无需再保存一份。
+
+已有冬日邮局导出的单张 HTML 时，点击「已有贺卡 HTML？转为分享链接」。浏览器仅提取文件中的贺卡数据，核对后点「生成分享链接」才会上传。旧长链接仍可打开。离线使用可以继续下载 HTML。
+
+GitHub Pages 提供页面和动画，照片与祝福存储在冬日邮局原站，不会写入公开 Git 仓库。收件人打开 GitHub 链接时，页面通过 `GET /api/cards/<code>` 从原站加载数据。原站 API 允许来自 `https://lxt-promise.github.io` 的跨域读取和保存。若所在网络拦截原站，GitHub 链接也可能无法加载内容。
 
 ### 原站短链接接口
 
@@ -105,16 +109,16 @@ flowchart LR
 
 ## 部署和迁移
 
-原站使用 ChatGPT Sites。此仓库的 GitHub Pages 静态版从 main 分支的 /docs 发布，包含制作、预览和 HTML 下载功能。要独立部署完整服务，请自行配置存储和运行环境。构建后将 `dist/server/index.js` 作为 Worker 入口，将 `dist/client` 作为静态资源目录。运行环境需要提供 `env.ASSETS.fetch` 和支持读取、条件写入的 `env.BUCKET`。编辑器、API 和短链接共用一个域名。部署后应实测保存、用新浏览器打开短链接、上传照片和播放动画。
+原站使用 ChatGPT Sites。此仓库的 GitHub Pages 静态版从 main 分支的 /docs 发布，支持制作、预览、HTML 下载和调用原站接口生成链接。要独立部署完整服务，请自行配置存储和运行环境。构建后将 `dist/server/index.js` 作为 Worker 入口，将 `dist/client` 作为静态资源目录。运行环境需要提供 `env.ASSETS.fetch` 和支持读取、条件写入的 `env.BUCKET`。编辑器、API 和短链接共用一个域名。部署后应实测保存、用新浏览器打开短链接、上传照片和播放动画。
 
 ### 可以用 GitHub 托管吗？
 
 | 目标 | 可行方案 |
 | --- | --- |
 | 保存源码和版本历史 | 将本目录作为 GitHub 仓库，忽略生成的 `dist/`，保留第三方许可证 |
-| 免费展示静态贺卡 | 用 [GitHub Pages](https://docs.github.com/zh/pages/getting-started-with-github-pages/what-is-github-pages) 发布 `docs/`，静态版支持下载 HTML 分享。仅发布 `dist/client` 会缺少首页 |
+| 免费展示静态贺卡 | 用 [GitHub Pages](https://docs.github.com/zh/pages/getting-started-with-github-pages/what-is-github-pages) 发布 `docs/`，支持原站 API 分享和下载 HTML。仅发布 `dist/client` 会缺少首页 |
 | 保留在线生成短链接 | 保留现有全栈部署，或从 GitHub 部署到可运行 Worker 并连接对象存储的平台。GitHub Pages 无法直接运行本项目的 API |
 
-若将前端与 API 分开部署，需调整前端的根路径请求、服务端同源检查与跨域响应，并让短链接指向可处理动态路由的域名。若继续使用原站 API，收件人仍需能访问原站。迁移时应保留旧域名入口和对应存储数据，避免旧链接失效。
+更换域名时请同步更新前端的站点和接口地址及 Worker 的跨域白名单。迁移时应保留旧域名入口和对应存储数据，避免旧链接失效。
 
 GitHub Pages 的默认域名为 `github.io`。发布成功无法证明中国大陆各网络及微信内置浏览器都能稳定打开。面向这些用户时，先用目标网络和微信真机验证首页、图片加载、保存及收件人打开链接的完整流程，再决定是否切换。
