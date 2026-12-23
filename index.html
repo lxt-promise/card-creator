@@ -685,11 +685,13 @@ const soundtrack=(()=>{
    wave.connect(env).connect(target);wave.start(start);wave.stop(start+time+.01)
   })
  }
- const musicLevel=()=>score[t]===birthdayTrack ? .39:.26
+ // Only the landing tree uses the brighter mix. Keep cards and wrapped gifts unchanged.
+ const onHomeTree=()=>t===12&&winter.on&&!sent
+ const musicLevel=()=>onHomeTree() ? .33 : score[t]===birthdayTrack ? .39 : .26
  const effectLevel=.32
  function schedule(){
   if(!music||!engaged||mutedMic||document.hidden||playing!==t)return
-  const [,bpm,shift,timbre,notes]=score[t],step=60/bpm
+  const [,bpm,shift,timbre,notes]=score[t],step=60/(onHomeTree()?88:bpm)
   const note=n=>60+shift+scale[n]
   if(next<ac.currentTime)next=ac.currentTime+.025
   while(next<ac.currentTime+.16){
