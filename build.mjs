@@ -2,7 +2,7 @@ import fs from 'node:fs'
 for(const d of ['dist/server','dist/client'])fs.mkdirSync(d,{recursive:true})
 fs.cpSync('docs/assets','dist/client/assets',{recursive:true})
 
-const page=fs.readFileSync('index.html','utf8').replaceAll('docs/assets/','assets/').replace('assets/bear.webp','data:image/webp;base64,'+fs.readFileSync('docs/assets/bear.webp','base64')).replace("Array.from({length:4},(_,i)=>'assets/gift'+i+'.jpg')",JSON.stringify([0,1,2,3].map(i=>'data:image/jpeg;base64,'+fs.readFileSync('docs/assets/gift'+i+'.jpg','base64'))))
+const page=fs.readFileSync('index.html','utf8').replaceAll('docs/assets/','assets/').replace('<script src="assets/sky.js"></script>',()=>'<script type="text/javascript">'+fs.readFileSync('docs/assets/sky.js','utf8')+'</script>').replace('assets/bear.webp','data:image/webp;base64,'+fs.readFileSync('docs/assets/bear.webp','base64')).replace("Array.from({length:4},(_,i)=>'assets/gift'+i+'.jpg')",JSON.stringify([0,1,2,3].map(i=>'data:image/jpeg;base64,'+fs.readFileSync('docs/assets/gift'+i+'.jpg','base64'))))
 fs.writeFileSync('dist/server/index.js',fs.readFileSync('worker.mjs','utf8').replace('__PAGE__',()=>JSON.stringify(page)))
 
 // Reuse the server's schema before rendering untrusted URL data.

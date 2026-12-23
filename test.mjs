@@ -2,16 +2,21 @@ import worker from './dist/server/index.js'
 import assert from 'node:assert/strict'
 const db=new Map(),env={BUCKET:{async put(k,v){if(db.has(k))return null;db.set(k,v);return true},async get(k){return db.has(k)?new Response(db.get(k)):null}}}
 const api=(p,body)=>worker.fetch(new Request('https://example.org'+p,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{}),env)
-for(let t=0;t<12;t++){
+for(let t=0;t<13;t++){
  let d={t,photo:'',cut:false,msg:'</script>雪$&',who:'你',fromName:'我'}
+ if(t===12)Object.assign(d,{tone:2,wish:'一起看雪'})
  if(t===4)d.age=28
  if(t===11)Object.assign(d,{age:28,date:"2026.12.19"});if(t===2)Object.assign(d,{photos:["","",""],backs:["a","b","c"]});if(t===8)d.ink=[[1,2,0],[300,450,1]];const res=await api('/api/cards',d);assert.equal(res.status,201)
  const {code}=await res.json();assert.equal(code.length,10)
  const s=await (await api('/'+code)).text();assert.deepEqual(JSON.parse(s.match(/application\/json">([^<]+)/)[1]),d)
  new Function(s.split('<script>')[1].split('</script>')[0])
 }
-assert.equal(db.size,12);assert.equal((await api('/api/cards',{t:12})).status,400);assert.equal((await api('/xxxxxxxxxx')).status,404)
-console.log('12 cards passed')
+assert.equal(db.size,13);assert.equal((await api('/api/cards',{t:13})).status,400);assert.equal((await api('/xxxxxxxxxx')).status,404)
+for(const invalid of [{tone:-1},{tone:4},{wish:'a'.repeat(25)},{wish:{}},{t:4,tone:1}]){
+ const response=await api('/api/cards',{t:12,who:'你',fromName:'我',msg:'平安',cut:false,photo:'',...invalid})
+ assert.equal(response.status,400)
+}
+console.log('13 cards passed')
 
 import vm from 'node:vm'
 import fs from 'node:fs'
@@ -33,4 +38,4 @@ for(const stored of db.values()){
  assert.throws(()=>ctx.unpackCard(fragment.slice(0,-3)))
  assert.throws(()=>ctx.unpackCard(legacyCard({...d,t:99})))
 }
-console.log('12 legacy links passed')
+console.log('13 legacy links passed')
