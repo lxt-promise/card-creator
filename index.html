@@ -1,4 +1,79 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>冬日邮局 · 星空圣诞树与互动贺卡</title>
+<!doctype html><html lang="zh-CN" data-boot="loading"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>冬日邮局 · 星空圣诞树与互动贺卡</title>
+<style>
+/* Paint the gate before the editor markup or the card data can arrive. */
+#winterBoot{display:none}
+html[data-boot],html[data-boot] body{height:100%;margin:0;background:#070d22;overflow:hidden}
+html[data-boot] body{visibility:hidden}
+html[data-boot] #winterBoot{position:fixed;inset:0;z-index:9999;visibility:visible;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:18px;color:#ffe8b1;font:15px/1.7 "Microsoft YaHei",sans-serif;background:radial-gradient(ellipse at 50% 48%,#243964 0%,#111b3e 34%,#070d22 78%)}
+#winterBoot .bootMark{font:54px/1.25 Georgia,serif;color:#fff4cd;text-shadow:0 0 15px #ffe7a5,0 0 42px #e8b57e;animation:warmStar 1.8s ease-in-out infinite alternate}
+#winterBoot b{font:16px/2 Georgia,serif;letter-spacing:.24em;text-indent:.24em;margin-top:12px}
+#winterBoot p{min-height:26px;margin:8px 0;color:#e0e6fa}
+#winterBoot button,#winterBoot a{font:14px/1.4 sans-serif;color:#ffe8b1;background:none;margin:6px;padding:10px 20px;cursor:pointer;text-underline-offset:4px}
+#winterBoot button{border-radius:22px;border:1px solid #ffe8b178}
+#winterBoot [hidden]{display:none}
+@keyframes warmStar{to{opacity:.58;transform:scale(.91)}}
+@media(prefers-reduced-motion:reduce){#winterBoot .bootMark{animation:none}}
+</style>
+<body>
+<div id="winterBoot" role="status" aria-live="polite">
+ <span class="bootMark" aria-hidden="true">✦</span><b>WINTER POST</b>
+ <p id="bootText">正在点亮星空…</p>
+ <noscript>请在支持 JavaScript 的浏览器中打开。</noscript>
+ <button type="button" id="bootRetry" hidden>重新加载</button>
+ <a id="bootOriginal" hidden referrerpolicy="no-referrer">从原站打开这张贺卡</a>
+ <a id="bootHome" hidden href="./">回到冬日邮局</a>
+</div>
+<script id="bootLogic">
+var postBoot=(function(){
+ var root=document.documentElement, label=document.getElementById('bootText')
+ var retry=document.getElementById('bootRetry'), finished=false, started=false
+ retry.onclick=function(){location.reload()}
+ var timer
+ function arm(){
+  clearTimeout(timer)
+  timer=setTimeout(function(){
+   if(!finished){label.textContent='加载较慢，仍在尝试…';retry.hidden=false}
+  },12000)
+ }
+ arm()
+ function fail(message,alternate,shared){
+  if(finished)return
+  finished=true
+  clearTimeout(timer)
+  label.textContent=message
+  retry.hidden=false
+  if(shared)document.getElementById('bootHome').hidden=false
+  if(alternate){
+   var link=document.getElementById('bootOriginal')
+   link.href=alternate;link.hidden=false
+  }
+ }
+ function interrupted(){fail('页面未能完整加载，请重试。')}
+ function loaded(){if(!started)interrupted()}
+ document.addEventListener('DOMContentLoaded',loaded)
+ window.addEventListener('error',interrupted)
+ window.addEventListener('unhandledrejection',interrupted)
+ return {
+  waiting:function(){started=true;label.textContent='正在取出你的贺卡…'},
+  start:function(){
+   if(finished)return
+   started=true;arm()
+   // Keep the serialized template pristine, even on a slow connection.
+   label.textContent='正在点亮星空…';retry.hidden=true
+  },
+  ready:function(){
+   if(finished)return
+   finished=true
+   clearTimeout(timer)
+   window.removeEventListener('error',interrupted)
+   window.removeEventListener('unhandledrejection',interrupted)
+   document.removeEventListener('DOMContentLoaded',loaded)
+   root.removeAttribute('data-boot')
+  },
+  fail:fail
+ }
+})()
+</script>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#faf8f2;color:#263e34;font:14px "Microsoft YaHei",sans-serif}button,input,textarea{font:inherit;color:inherit}button{background:none;border:0;cursor:pointer;padding:0}header,main,footer{max-width:1130px;margin:auto;padding:0 4%}header,footer,.row{display:flex;align-items:center;justify-content:space-between}header{height:90px}header b{font: bold 23px SimSun,serif;letter-spacing:2px;display:flex;align-items:center;gap:10px}header small,footer{font:12px Georgia;letter-spacing:2px}header small{border-left:1px solid #d6d7cc;padding-left:16px;margin-left:6px}#preview{border:1px solid #bdc7bb;border-radius:24px;padding:10px 19px;display:flex;align-items:center;gap:8px}main{display:grid;grid-template-columns:55% 1fr;gap:6%;align-items:center;padding-top:16px}.stage{background-color:#ebece3;background-image:linear-gradient(#cdd2be44 1px,transparent 1px),linear-gradient(90deg,#cdd2be44 1px,transparent 1px);background-size:26px 26px;border-radius:22px;display:grid;place-items:center;padding:36px 0 23px;position:relative}.card{width:77%;aspect-ratio:4/5;position:relative;overflow:hidden;box-shadow:0 15px 30px #34312330,0 2px 6px #34312325;container-type:inline-size;isolation:isolate;cursor:pointer;border-radius:5px}.card>svg,.cover,.letter,.flakes{position:absolute;inset:0;width:100%;height:100%}.hint{margin-top:23px;color:#58695e;font-size:13px;letter-spacing:1px}.hint button{margin-left:14px;border-left:1px solid #bcc4b8;padding-left:13px}.cover{transition:transform 1s,opacity .85s;transform-origin:left;z-index:1}.cover svg{display:block;width:100%;height:100%}.letter{background:#fff8e7;inset:5%;width:90%;height:90%;display:flex;align-items:center;flex-direction:column;justify-content:center;padding:6%;text-align:center;box-shadow:0 5px 30px #0003;outline:1px solid #b89153;outline-offset:-9px;transition:transform .95s cubic-bezier(.2,.8,.3,1);transform:translateY(120%);z-index:3}.open .letter{transform:none}.open .cover{transform:translateY(68%)}.t1.open .cover{opacity:.12;transform:scale(1.2)}.t2.open .cover{transform:perspective(900px) rotateY(-105deg)}.t2 .letter{transform:none;z-index:0}.letter svg{width:35%;aspect-ratio:1;border-radius:50%;margin-bottom:5%;outline:1px solid #b89153;outline-offset:4px}.letter b{margin-bottom:4%}.t1 .letter{background:#122e4c;color:#fff6db}.t1 .letter b,.t1 .letter small{color:#ffdb93}.open .flakes{opacity:.18}.letter img{width:52%;height:32%;object-fit:cover;border:5px solid white;box-shadow:0 3px 12px #0002;transform:rotate(-4deg);margin-bottom:5%}.letter b{font:italic bold 7cqw Georgia;color:#ae3328} .letter>*{flex-shrink:0}.letter p{font:4.2cqw/1.7 KaiTi,serif;white-space:pre-line;overflow-wrap:anywhere;width:100%;margin:3% 0}.letter strong{font:5cqw KaiTi,serif;overflow-wrap:anywhere;max-width:100%}.letter small{font:4cqw KaiTi,serif;color:#95382c;overflow-wrap:anywhere;max-width:100%}.flakes{pointer-events:none;z-index:2}.flakes i{position:absolute;background:white;border-radius:50%;animation:fall linear infinite}@keyframes fall{from{transform:translate(0,-5cqw)}to{transform:translate(8cqw,126cqw)}}
 .t1:not(.open){cursor:default}
@@ -194,7 +269,7 @@ body:not(.full) .isSky .universe{touch-action:pan-y}
 .isSky .soundbar{margin:0}.isSky .soundbar button,.isSky #back{border-radius:40px;border:1px solid #ffedb23d;background:#0b11296b;color:#f6e7bc;min-height:35px;font:13px "Microsoft YaHei",sans-serif;padding:7px 14px;margin:0}
 body:not(.full) .isSky .soundbar button{font-size:12px;padding:6px 10px;min-height:30px}
 .isSky #card.cosmos{width:100%;height:100%;max-width:none;aspect-ratio:auto;flex:1;box-shadow:none;border-radius:0;text-align:center;cursor:default;user-select:none;isolation:isolate;--u:min(1cqw, .71svh)}
-body:not(.full) .stage.isSky{height:min(86svh,930px);min-height:585px}
+body:not(.full) .stage.isSky{height:min(86vh,930px);height:min(86svh,930px);min-height:585px}
 @media(max-width:760px){body:not(.full) .stage.isSky{min-height:0;height:min(148vw,720px)}.stage.isSky .soundbar button{min-height:26px;padding:4px 8px;font-size:11px}}
 body.full:has(.isSky) main{max-width:none;padding:0}
 body.full .stage.isSky,body.full .stage.isSky #card.cosmos{width:100%;height:100svh;max-width:none;padding:0!important;gap:0}
@@ -254,7 +329,7 @@ body.atTree.full #back{display:none}
 .makeCard:hover{transform:translateY(-2px);box-shadow:0 2px 26px #f6ce7459;filter:none}
 .makeCard span{font:1.3em Georgia;margin-left:.5em}
 .wideSky .makeCard{margin-top:4svh;padding:0 1.6em;font-size:clamp(14px,1.3vw,21px);height:clamp(42px,6.8svh,66px)}
-.cosmos:not(.wideSky) .makeCard{position:absolute;left:-1%;top:-6svh;font-size:13px;height:32px;padding:0 13px;gap:6px;letter-spacing:.04em}
+.cosmos:not(.wideSky) .makeCard{position:absolute;left:-1%;top:-43px;top:-6svh;font-size:13px;height:32px;padding:0 13px;gap:6px;letter-spacing:.04em}
 .cosmos:not(.wideSky) .makeCard span{display:none}
 .cosmos:not(.wideSky) .makeCard svg{width:15px}
 .atTree .starBrand{letter-spacing:.19em}
@@ -353,8 +428,39 @@ body.atTree.full #back{display:none}
  .atTree .wideSky .starPanel{bottom:6%}.giftHint{display:none}
 }
 @media(prefers-reduced-motion:reduce){.giftPlinth,.treeBox:first-child:after,.treeBox.untying,.treeBox.untying:before,.treeBox.untying .giftLid,#openGift[open]{animation:none}}
+/* Keep full-screen trees within the visible part of an in-app browser. */
+body.full .stage.isSky{height:100vh;height:100dvh;height:var(--sky-height,100dvh);min-height:0}
+body.full .stage.isSky #card.cosmos{height:100%;min-height:0}
+body.full .stage.isSky .desktopTools{top:max(3%,env(safe-area-inset-top,0px))}
+body.full .cosmos:not(.wideSky) .starPanel{bottom:max(4%,env(safe-area-inset-bottom,0px))}
+body.full .cosmos:not(.wideSky) .stellarHead{top:max(9%,calc(43px + max(3%,env(safe-area-inset-top,0px))))}
+body.full .cosmos:not(.wideSky) .makeCard{top:min(-6svh,-43px)}
+body.full .stage.isSky .starModal{grid-template-rows:minmax(0,1fr)}
+@media(max-height:620px){
+ body.full .cosmos:not(.wideSky) .stellarHead .starBrand,.cosmos:not(.wideSky) .giftHint{display:none}
+ body.full .cosmos:not(.wideSky) .starPanel{bottom:max(2.5%,env(safe-area-inset-bottom,0px))}
+ body.full .cosmos:not(.wideSky) .starDock button{padding:7px 0;gap:3px;font-size:12px}
+ body.full .cosmos:not(.wideSky) .starDock svg{width:19px}
+ body.full .cosmos:not(.wideSky) .starGuide{font-size:11px;margin-bottom:6px}
+ body.full .cosmos:not(.wideSky) .stellarHead h2{font-size:min(9cqw,5.6svh)}
+}
+@media(max-height:470px){
+ body.full .cosmos:not(.wideSky) .starGuide,.wideSky .starBrand{display:none}
+ .atTree .wideSky .stellarHead{top:7%}
+ .atTree .wideSky .makeCard{margin-top:2svh}
+ .wideSky .starDock button{gap:2px}
+}
+@media(max-width:520px) and (orientation:landscape){
+ .wideSky .starDock button{font-size:10px}
+ .wideSky .starGuide{display:none}
+ .wideSky .starDock svg{width:15px}
+}
+@media(max-width:340px){
+ .atTree .stage.isSky .soundbar button{padding:0 7px}
+ .atTree .cosmos:not(.wideSky) .makeCard{padding-inline:10px}
+}
 </style>
-<body><header><button type="button" id="goTree" aria-label="返回圣诞树"><b><svg width="39" height="39" viewBox="0 0 40 40"><rect x="2" y="2" width="36" height="36" rx="4" fill="#ac3529" stroke="#faf8f2" stroke-width="3" stroke-dasharray="3 3"/><path fill="#fff7dd" d="M20 6L12 17H16L9 25H13L7 30H33L27 25H31L24 17H28Z"/><path stroke="#fff7dd" stroke-width="3" d="M20 29v5"/></svg>冬日邮局<small>WINTER POST</small></b><span class="returnLabel">← 回到树下</span></button><button id="preview"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 10Q10 -3 19 10Q10 23 1 10Z"/><circle cx="10" cy="10" r="3"/></svg>预览贺卡</button></header>
+<header><button type="button" id="goTree" aria-label="返回圣诞树"><b><svg width="39" height="39" viewBox="0 0 40 40"><rect x="2" y="2" width="36" height="36" rx="4" fill="#ac3529" stroke="#faf8f2" stroke-width="3" stroke-dasharray="3 3"/><path fill="#fff7dd" d="M20 6L12 17H16L9 25H13L7 30H33L27 25H31L24 17H28Z"/><path stroke="#fff7dd" stroke-width="3" d="M20 29v5"/></svg>冬日邮局<small>WINTER POST</small></b><span class="returnLabel">← 回到树下</span></button><button id="preview"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 10Q10 -3 19 10Q10 23 1 10Z"/><circle cx="10" cy="10" r="3"/></svg>预览贺卡</button></header>
 <main><section class="stage"><div class="card" id="card" tabindex="0" role="button" aria-label="开合贺卡"></div><div class="desktopTools"><div class="postmark"><div class="postBrand">冬日邮局 <span>WINTER POST</span></div><h2 id="postName"></h2><p id="postLine"></p></div><div class="scrub" id="scrub" hidden>合上<input id="progress" aria-label="展开进度" type="range" min="0" max="1000" value="0">展开</div><div class="hint"><button style="margin:0;padding:0;border:0" id="tip"></button><button id="again">↻ 重播</button></div><div class="soundbar"><button id="music" type="button" aria-pressed="false">▷ 播放音乐</button><button id="effects" type="button" aria-pressed="true">音效 开</button></div><button id="back">← 返回编辑</button></div></section>
 <aside><div class="tag">✦ CARD COLLECTION</div><h1>制作贺卡</h1><div id="filters" role="group" aria-label="贺卡分类"></div><div class="themes" id="themes"></div>
 <div class="fields"><label><span id="whoLabel">收件人</span><input id="who" maxlength="12" value="亲爱的你"></label><label>署名<input id="fromName" maxlength="12" value="想念你的朋友"></label></div>
@@ -428,7 +534,8 @@ const note=(x,y,w,h)=>box(rect(x,y,w,h),'<strong id="outwho"></strong><p id="out
 const pic=(x,y,w,h,k)=>box(rect(x,y,w,h),photo?'<img src="'+photo+'">':art(k,2),'pic')
 function dust(n){return '<div class="stars">'+repeat(n,i=>'<i style="top:'+rand()*97+'%;left:'+rand()*97+'%;animation-delay:-'+rand()*3+'s;font-size:'+(1+rand()*2)+'cqw">'+(i%5?'·':'✦')+'</i>')+'</div>'}
 function hang(x,h,z){return box('left:'+x+'%;height:'+h+'%;font-size:'+z+'cqw','<span>★</span>','hanger')}
-const bear='<img src="docs/assets/bear.webp" alt="戴圣诞帽的小熊" draggable="false"><i class="lid"></i><i class="lid"></i>'
+const bearUrl='docs/assets/bear.webp'
+const bear='<img src="'+bearUrl+'" alt="戴圣诞帽的小熊" draggable="false"><i class="lid"></i><i class="lid"></i>'
 const bow=`<svg viewBox="0 0 200 120" width="100%" height="100%" fill="none" stroke="#ffdf9f" stroke-width="10" stroke-linecap="round"><path d="M99 52C-3 -45 1 93 99 52C199 -45 199 93 99 52Q80 87 50 108M99 52Q117 92 147 103"/></svg>`
 let frame=0,progress=0,dest=0,drag=null
 const slider=$('progress'),hints=['点击解开丝带','点击展开立体卡','点击连接星星','点击打开星窗','点击翻开相册']
@@ -641,6 +748,7 @@ async function prepare(){
 }
 $('cutSwitch').onclick=()=>{clearLink();autoCut=failed||!autoCut;failed=false;show();if(!pending)play(1)}
 
+postBoot.start()
 const initial='<!doctype html>'+document.documentElement.outerHTML
 const winter=createWinterHome()
 // 简谱每项为音级、拍数、可选低音。0 表示休止，8 起为高八度。
@@ -813,7 +921,7 @@ const soundtrack=(()=>{
  return {start,reset,cue,motion,mic,ui,context:()=>ac}
 })()
 const special=()=>t===2||t>=8
-const artwork=Array.from({length:4},(_,i)=>'docs/assets/gift'+i+'.jpg')
+const artwork=['docs/assets/gift0.jpg','docs/assets/gift1.jpg','docs/assets/gift2.jpg','docs/assets/gift3.jpg']
 const backs=sent?.backs||['愿每次相聚，都有说不完的笑话。','愿你走过山海，总有一盏灯等你。','愿平常的小路，也有惊喜在转角。']
 const photos=sent?.photos||[sent?.photo||'','','']
 const pen={},defaults={12:'这一夜，把星光寄给你。愿你所盼的，都在新的一年里慢慢成真。',4:'生日快乐！愿你新的一岁，眼里有光，心里有爱，做的每件事都让自己开心。',2:'把今年最好的三张照片留在这里，剩下的故事，见面再讲。',8:'愿新的一年，心里有光，眼里有星。',9:'愿你亲手点亮的每盏小灯，都照见一个心愿。',10:'把这一冬的暖意，都藏进了你的礼物里。',11:'愿你今年所有的愿望，都不用许第二遍。'}
@@ -1459,4 +1567,17 @@ $('place').onclick=()=>winter.place(payload())
 if(t===12)$('msg').value=defaults[12]
 winter.boot()}
 window.onresize=sync
+// A received card may need its own illustrations. Never wait on hidden editor thumbnails.
+if(t!==12){
+ const pictures=[...c.querySelectorAll('img')]
+ if(!pictures.length)postBoot.ready()
+ else {
+  document.getElementById('bootText').textContent='正在展开贺卡…'
+  Promise.all(pictures.map(img=>new Promise((resolve,reject)=>{
+   if(img.complete){if(img.naturalWidth)resolve();else reject();return}
+   img.addEventListener('load',resolve,{once:true})
+   img.addEventListener('error',reject,{once:true})
+  }))).then(postBoot.ready,()=>postBoot.fail('贺卡图片未加载完整，请重试。'))
+ }
+}
 </script></body></html>

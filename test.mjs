@@ -71,10 +71,10 @@ console.log('Pages API and 13 round trips passed')
 const raw={textContent:'null'}
 let loads=0,launches=0
 const launch=()=>launches++
-const panel={style:{},showModal(){},close(){},remove(){},querySelector(){return{}},append(){},lastElementChild:{}}
+const messages=[]
 Object.assign(ctx,{AbortController,URLSearchParams,setTimeout,clearTimeout,
  location:{search:'?c=abcdef1234',hash:''},
- document:{getElementById:()=>raw,body:{append(){}},createElement:()=>({...panel})},
+ document:{getElementById:()=>raw},postBoot:{waiting(){},fail(m){messages.push(m)}},
  fetch:async u=>{
   loads++
   assert.equal(u,'https://xmaspost.atomicburl3.chatgpt.site/api/cards/abcdef1234')
@@ -99,4 +99,38 @@ ctx.fetch=async()=>Response.json({t:99})
 await ctx.startPages(launch)
 assert.equal(launches,2)
 assert.equal(raw.textContent,'null')
+assert.equal(messages.length,2)
 console.log('Pages loading and offline fallback passed')
+
+// The editor must remain hidden until either a complete card or a painted sky is ready.
+function checkFirstPaint(html){
+ assert.match(html,/^<!doctype html><html [^>]*data-boot="loading"/)
+ assert.ok(html.indexOf('id="winterBoot"')<html.indexOf('<header>'))
+ assert.doesNotMatch(html,/data:image\/(?:webp|jpeg);base64,[a-zA-Z0-9+/]{1000}/)
+ const source=html.split('<script id="bootLogic">')[1].split('</script>')[0]
+ function init(){
+  const events={},nodes={bootText:{},bootRetry:{hidden:true}}
+  const root={hidden:true,removeAttribute(k){assert.equal(k,'data-boot');this.hidden=false}}
+  const win={addEventListener(k,fn){events[k]=fn},removeEventListener(k){delete events[k]}}
+  const doc={...win,documentElement:root,getElementById:id=>nodes[id]}
+  const gate=new Function('window','document','setTimeout','clearTimeout',source+'\nreturn postBoot')(win,doc,fn=>{events.slow=fn},()=>{})
+  return {gate,root,events,nodes}
+ }
+ const a=init()
+ a.events.DOMContentLoaded()
+ assert.ok(a.root.hidden&&!a.nodes.bootRetry.hidden)
+ const b=init()
+ b.gate.waiting()
+ b.events.DOMContentLoaded()
+ b.events.slow()
+ assert.ok(b.root.hidden&&!b.nodes.bootRetry.hidden)
+ b.gate.start()
+ assert.ok(b.root.hidden&&b.nodes.bootRetry.hidden)
+ b.gate.ready()
+ assert.equal(b.root.hidden,false)
+ b.events.slow()
+ assert.equal(b.nodes.bootRetry.hidden,true)
+}
+checkFirstPaint(await (await api('/')).text())
+console.log('First paint and interrupted loads passed')
+checkFirstPaint(page)

@@ -97,15 +97,54 @@ function createWinterHome(){
   finally{placing=false;cutUI()}
  }
  state.isPlacing=()=>placing
- function serialize(data){
+ function serialize(data,template=initial){
   const body=JSON.stringify(data).replaceAll('<','\\u003c')
-  return initial.replace(/(<script id="data" type="application\/json">)[^<]*/,(_,start)=>start+body)
+  return template.replace(/(<script id="data" type="application\/json">)[^<]*/,(_,start)=>start+body)
  }
- state.download=(data)=>{
-  const a=document.createElement('a')
-  a.href=URL.createObjectURL(new Blob([serialize(data)],{type:'text/html;charset=utf-8'}))
-  a.download=names[data.t]+(data.wrapped?'·树下礼盒':'')+'.html'
-  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+ // The homepage never needs the stock photos. Only bundle the ones used by this file.
+ function dependencies(d){
+  if(d.t===3)return [bearUrl]
+  if(d.t===2)return artwork.slice(0,3).filter((_,i)=>!d.photos?.[i])
+  if(d.t===4&&d.age!=null&&!d.photo)return [artwork[3]]
+  return []
+ }
+ async function embedImage(src,signal){
+  const res=await fetch(src,{signal})
+  if(!res.ok)throw Error('image')
+  const blob=await res.blob()
+  if(!blob.size||!/^image\/(webp|jpeg|jpg)$/i.test(blob.type))throw Error('image')
+  return new Promise((resolve,reject)=>{
+   const reader=new FileReader()
+   reader.onload=()=>resolve([src,reader.result])
+   reader.onerror=reject
+   reader.readAsDataURL(blob)
+  })
+ }
+ state.download=async(data,button=$('save'))=>{
+  if(button.dataset.busy)return
+  const original=button.textContent
+  button.dataset.busy='1'
+  const controller=new AbortController()
+  const timer=setTimeout(()=>controller.abort(),30000)
+  try{
+   let template=initial
+   const needed=dependencies(data).filter(url=>!url.startsWith('data:'))
+   if(needed.length){
+    button.textContent='正在打包图片…'
+    const images=await Promise.all(needed.map(url=>embedImage(url,controller.signal)))
+    for(const [url,encoded] of images)template=template.replaceAll(url,()=>encoded)
+   }
+   const a=document.createElement('a')
+   a.href=URL.createObjectURL(new Blob([serialize(data,template)],{type:'text/html;charset=utf-8'}))
+   a.download=names[data.t]+(data.wrapped?'·树下礼盒':'')+'.html'
+   a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+  }catch{
+   const msg='图片未加载完整，请检查网络后重试下载。'
+   if(button===$('save'))$('feedback').textContent=msg
+   else{$('giftResult').hidden=false;$('giftResult').value=msg}
+  }finally{
+   clearTimeout(timer);button.textContent=original;delete button.dataset.busy
+  }
  }
  const icon='<svg viewBox="0 0 24 24" width="21" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="8" width="20" height="4" rx="1"/><path d="M4 12v9h16v-9M12 8v13M12 8C2 9 4 0 9 4zm0 0c10 1 8-8 3-4z"/></svg>'
  const boxArt=`<svg viewBox="0 0 104 108" aria-hidden="true">
@@ -196,7 +235,7 @@ function createWinterHome(){
   const own=!sent&&row.id!=='welcome'
   const dl=$('giftDownload'),share=$('giftShare'),result=$('giftResult')
   result.value='';result.hidden=true;dl.hidden=!own;share.hidden=!own||!state.link
-  dl.onclick=()=>state.download({...gift,wrapped:true})
+  dl.onclick=()=>state.download({...gift,wrapped:true},dl)
   share.disabled=false
   share.onclick=async()=>{
    share.disabled=true;result.hidden=false;result.value='正在生成礼盒链接…'

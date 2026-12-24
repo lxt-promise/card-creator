@@ -49,6 +49,12 @@ python -m http.server 8000 --bind 127.0.0.1
 
 静态预览可以体验动画和下载贺卡。分享按钮需要下文的 Worker 服务和存储绑定。真机测试麦克风请使用 HTTPS。
 
+## 首屏与离线文件
+
+加载期间只显示星空等待画面。圣诞树画好第一帧，或收件人贺卡所需的图片就绪后，再显示对应页面。加载中断时可点「重新加载」。窗口大小或手机工具栏变化时，画布会重新测量可见高度。
+
+小熊、蛋糕和相册示例图按需读取。下载时会把该款用到的图片嵌入 HTML。打包失败会提示重试。已下载的 HTML 是独立副本，更新网站不会改动旧文件。
+
 ## 技术架构
 
 ```mermaid
@@ -70,7 +76,7 @@ flowchart LR
 | [home.js](docs/assets/home.js) | 管理树下的礼盒与本机存储，使用独立的页面展示拆出的互动贺卡 |
 | [sky.js](docs/assets/sky.js) | 计算三维粒子坐标和透视投影，用 Canvas 绘制圣诞树、星云和烟花。构建时内嵌到页面，下载的贺卡可离线播放 |
 | [worker.mjs](worker.mjs) | HTTP 路由、输入校验、随机短码生成、对象存储读写及分享页渲染 |
-| [build.mjs](build.mjs) | 内嵌默认照片和小熊插画，将页面写入 Worker，复制静态资源并生成 Pages 静态首页 |
+| [build.mjs](build.mjs) | 内嵌首页和星空脚本，将页面写入 Worker，复制静态资源并生成 Pages 静态首页 |
 | [test.mjs](test.mjs) | 直接调用构建后的 Worker 做接口测试 |
 | [docs/](docs/) | GitHub Pages 发布目录。修改根目录源码后执行 npm run build 生成首页，提交到 main 分支 |
 

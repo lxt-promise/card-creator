@@ -134,15 +134,41 @@ function openStarlight(){
  }
  const spark=sprite('#ffe6a4',2)
  const draw=(s,x,y,size,alpha=1)=>{g.globalAlpha=limit(alpha);g.drawImage(s,x-size/2,y-size/2,size,size)}
+ const stage=c.closest('.stage'), viewport=window.visualViewport
  function resize(){
-   W=view.clientWidth;H=view.clientHeight;if(!W||!H)return
+   if(fullscreen){
+    // Some embedded browsers retain the previous CSS viewport when their bars move.
+    const visible=viewport&&Math.abs(viewport.scale-1)<.02?viewport.height:0
+    const height=Math.round(visible||innerHeight)
+    if(height>0)stage.style.setProperty('--sky-height',height+'px')
+   }
+   const w=view.clientWidth,h=view.clientHeight
+   if(!w||!h){W=H=0;return}
+   const ratio=min(window.devicePixelRatio||1.15,2,sqrt(2400000/(w*h)))
+   if(w===W&&h===H&&ratio===scale)return
+   W=w;H=h;scale=ratio
    wide=W>H*1.12
-   scale=min(window.devicePixelRatio||1.15,2,sqrt(2400000/(W*H)))
+   c.classList.toggle('wideSky',wide)
    view.width=Math.round(W*scale);view.height=Math.round(H*scale)
    X=wide?W*.665:W*.5
    S=wide?min(.676*H,W*.49):min(W*.89,H*(fullscreen ? .481 : .432))
    Y=wide?(H-S*1.05)*.47:H*(fullscreen ? .497 : .509)-S*.5
-   c.classList.toggle('wideSky',wide)
+   if(!wide&&fullscreen){
+    // Reserve the real heading and dock heights, including enlarged system fonts.
+    const head=find('.stellarHead'),bottom=find('.starPanel').offsetTop
+    const top=head.offsetTop+head.offsetHeight+7
+    const margin=home&&find('.giftHint').offsetHeight ? H*.018+find('.giftHint').offsetHeight+8:12
+    const base=bottom-margin
+    S=min(S,max(45,(base-top)/1.19))
+    Y=max(top+.08*S,min(Y,base-1.1*S))
+   }else if(wide&&fullscreen){
+    const sound=stage.querySelector('.soundbar').getBoundingClientRect()
+    if(X+.08*S>sound.left){
+     const clear=sound.bottom-stage.getBoundingClientRect().top+6
+     S=min(S,max(45,(H-clear-12)/1.19))
+     Y=max(Y,clear+.08*S)
+    }
+   }
    if(home){
     const floor=find('.giftPlinth')
     floor.style.left=X+'px';floor.style.top=Y+S*1.10+'px'
@@ -151,6 +177,9 @@ function openStarlight(){
    pin.style.width=max(51,min(S*.158,108))+'px'
    g.setTransform(scale,0,0,scale,0,0)
    sky()
+   // Resizing a canvas clears it. Paint synchronously before exposing the page.
+   drawScene()
+   postBoot.ready()
  }
  function star(x,y,r){
   draw(glints[2],x,y,r*5,.91)
@@ -454,17 +483,35 @@ function openStarlight(){
    runId=requestAnimationFrame(tick)
  }
  function start(){if(!runId&&!closed&&onScreen&&!D.hidden)runId=requestAnimationFrame(tick)}
- const resizer=typeof ResizeObserver!=='undefined'?new ResizeObserver(()=>{if(W!==view.clientWidth||H!==view.clientHeight){resize();start()}}):null
- const observer=typeof IntersectionObserver!=='undefined'?new IntersectionObserver(entries=>{onScreen=entries[0].isIntersecting;start()}):null
- const fit=()=>{resize();start()}
- setPalette();resize();display();skyWish();guide.textContent=standard()
+ let fitId=0
+ function fit(){
+   if(closed||fitId)return
+   fitId=requestAnimationFrame(()=>{
+    fitId=0
+    if(closed)return
+    resize()
+    start()
+   })
+ }
+ const resizer=typeof ResizeObserver!=='undefined'?new ResizeObserver(()=>{
+   if(W!==view.clientWidth||H!==view.clientHeight)fit()
+ }):null
+ const observer=typeof IntersectionObserver!=='undefined'?new IntersectionObserver(entries=>{
+   onScreen=entries[0].isIntersecting
+   if(onScreen)fit()
+ }):null
+ setPalette();display();skyWish();guide.textContent=standard();resize()
+ if(!W||!H)fit()
  resizer?.observe(view);observer?.observe(view)
- window.addEventListener('resize',fit);D.addEventListener('visibilitychange',start)
+ window.addEventListener('resize',fit);D.addEventListener('visibilitychange',fit)
+ window.addEventListener('pageshow',fit);viewport?.addEventListener('resize',fit)
  c.skySync=display
  $('tip').textContent='打开星光来信';action=()=>openPanel()
  start()
  stopScene=()=>{
    c.endGifts?.();closed=true;cancel();cancelAnimationFrame(runId);observer?.disconnect();resizer?.disconnect()
-   D.removeEventListener('visibilitychange',start);window.removeEventListener('resize',fit);delete c.skySync
+   D.removeEventListener('visibilitychange',fit);window.removeEventListener('resize',fit);delete c.skySync
+   cancelAnimationFrame(fitId);stage.style.removeProperty('--sky-height')
+   window.removeEventListener('pageshow',fit);viewport?.removeEventListener('resize',fit)
  }
 }
